@@ -24,7 +24,7 @@ enum Commands {
 
 #[derive(Parser)]
 struct RunArgs {
-    #[arg(short, long, default_value = "2025")]
+    #[arg(short, long, default_value = "2026")]
     pub year: u32,
     #[arg(short, long, default_value=None)]
     pub day: u32,
@@ -71,6 +71,8 @@ fn get_num_solutions(year: u32) -> usize {
         return aoc::sol2024::ALL.len();
     } else if year == 2025 {
         return aoc::sol2025::ALL.len();
+    } else if year == 2026 {
+        return aoc::sol2026::ALL.len();
     }
     panic!("Invalid year {}", year);
 }
@@ -82,6 +84,10 @@ fn get_solutions(year: u32, day: u32) -> Solutions {
             .unwrap_or_else(|| panic!("Invalid year-day {}-{}", year, day));
     } else if year == 2025 {
         return *aoc::sol2025::ALL
+            .get(day.saturating_sub(1) as usize)
+            .unwrap_or_else(|| panic!("Invalid year-day {}-{}", year, day));
+    } else if year == 2026 {
+        return *aoc::sol2026::ALL
             .get(day.saturating_sub(1) as usize)
             .unwrap_or_else(|| panic!("Invalid year-day {}-{}", year, day));
     }

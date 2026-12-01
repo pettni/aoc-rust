@@ -11,6 +11,7 @@ pub mod math;
 pub mod parsing;
 pub mod sol2024;
 pub mod sol2025;
+pub mod sol2026;
 pub mod trie;
 pub mod vector;
 
