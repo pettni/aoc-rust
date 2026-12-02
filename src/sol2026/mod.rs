@@ -1,10 +1,14 @@
 use crate::Solutions;
 
 pub mod day_01;
+pub mod day_02;
 
 pub mod day_xx;
 
-pub const ALL: [Solutions; 1] = [(day_01::part_a, day_01::part_b)];
+pub const ALL: [Solutions; 2] = [
+    (day_01::part_a, day_01::part_b),
+    (day_02::part_a, day_02::part_b),
+];
 
 #[cfg(test)]
 mod tests {
@@ -15,8 +19,10 @@ mod tests {
     use crate::Answer;
 
     #[rustfmt::skip]
-    const ANSWERS: [(Answer, Answer); 1] = [
-        /* day 01 */ (Answer::Number(99912526), Answer::Unimplemented),
+    const ANSWERS: [(Answer, Answer); 2] = [
+        /* day 01 */ (Answer::Number(99912526), Answer::Number(544753692)),
+        /* day 02 */ (Answer::Unimplemented, Answer::Unimplemented),
+        /* day XX  (Answer::Unimplemented, Answer::Unimplemented) */
     ];
 
     #[test]
@@ -27,7 +33,7 @@ mod tests {
                 .get(day.saturating_sub(1))
                 .unwrap_or_else(|| panic!("Invalid day {}", day));
 
-            let path: PathBuf = get_default_data_path(2025, day as u32);
+            let path: PathBuf = get_default_data_path(2026, day as u32);
             let data = fs::read_to_string(&path)
                 .unwrap_or_else(|_| panic!("Couldn't open file {:?}", path));
 

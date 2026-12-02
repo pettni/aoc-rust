@@ -1,6 +1,34 @@
-TODOs:
+# Advent-of-code solutions in Rust
 
-* Day 6: build a skip-jump-map.
-* Day 11: combine memoization and counting?
-* Day 17: solve b) in reverse for better branching
-* Day 18: simplify incremental Djikstra (only one local update).
+## Running
+
+These require personal puzzle inputs under 'data_{yyyy}/{dd}.txt'
+
+```
+## Run specific day
+cargo run -r -- run -y 2026 -d 01
+
+## Benchmark all solutions for given year
+cargo run -r -- run-all -y 2026 --benchmark
+```
+
+## Testing
+```
+# Run library and test case tests
+cargo test
+
+# Test a specific day only
+cargo test sol2026::day_01
+
+# Test actual solutions (requires test data)
+cargo test -- --ignored
+```
+
+## Missing solutions
+
+|Year | Problem | Description |
+|----:|:--------|-------------|
+|2024 | 24b     | Logic gates graph analysis problem |
+|2025 | 12      | Exhaustive tetris |
+
+
