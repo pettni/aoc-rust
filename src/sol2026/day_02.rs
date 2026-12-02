@@ -1,40 +1,39 @@
-use crate::{Answer, hash::FxCounter};
+use std::ops::Neg;
 
-fn solve(chars: &Vec<char>) -> i64 {
+use crate::Answer;
+
+fn index(c: char) -> i64 {
+    match c {
+        'r' => 0,
+        'o' => 1,
+        'y' => 2,
+        'g' => 3,
+        'b' => 4,
+        'v' => 5,
+        _ => unreachable!("Invalid program"),
+    }
+}
+
+fn solve<T>(chars: T) -> i64
+where
+    T: Iterator<Item = char>,
+{
     let mut step: i64 = 0;
-    for x in chars.iter() {
-        let char_idx: i64 = match *x {
-            'r' => 0,
-            'o' => 1,
-            'y' => 2,
-            'g' => 3,
-            'b' => 4,
-            'v' => 5,
-            _ => unreachable!("Invalid program"),
-        };
-        step += 1 + (char_idx - step - 1).rem_euclid(6);
+    for x in chars {
+        step += 1 + (index(x) - step - 1).rem_euclid(6);
     }
     step
 }
 
 pub fn part_a(input: &str) -> Answer {
-    let program = input.trim().chars().collect::<Vec<_>>();
-    let result = solve(&program);
+    let result = solve(input.trim().chars());
     Answer::Number(result)
 }
 
 pub fn part_b(input: &str) -> Answer {
     let mut program = input.trim().chars().collect::<Vec<_>>();
-    program.sort_by_key(|c| match c {
-        'r' => 0,
-        'o' => 5,
-        'y' => 4,
-        'g' => 3,
-        'b' => 2,
-        'v' => 1,
-        _ => unreachable!("Invalid program"),
-    });
-    let result = solve(&program);
+    program.sort_by_key(|c| index(*c).neg().rem_euclid(6));
+    let result = solve(program.into_iter());
     Answer::Number(result)
 }
 

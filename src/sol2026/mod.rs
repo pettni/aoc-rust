@@ -21,7 +21,7 @@ mod tests {
     #[rustfmt::skip]
     const ANSWERS: [(Answer, Answer); 2] = [
         /* day 01 */ (Answer::Number(99912526), Answer::Number(544753692)),
-        /* day 02 */ (Answer::Unimplemented, Answer::Unimplemented),
+        /* day 02 */ (Answer::Number(3625), Answer::Number(6007)),
         /* day XX  (Answer::Unimplemented, Answer::Unimplemented) */
     ];
 
