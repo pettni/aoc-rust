@@ -1,25 +1,16 @@
 use crate::Answer;
-
-fn parse(input: &str) -> Vec<Vec<bool>> {
-    input
-        .trim()
-        .lines()
-        .map(|x| x.trim().chars().map(|x| x == '#').collect())
-        .collect()
-}
+use crate::map2d::Map;
 
 pub fn part_a(input: &str) -> Answer {
-    let map = parse(input);
-    let rows = map.len();
-    let cols = map[0].len();
+    let map = Map::from_lines(input.trim().lines(), &|x| x == '#');
 
     let mut res = 0;
-    for row in 0..rows {
-        for col in 0..cols {
+    for row in 0..map.h {
+        for col in 0..map.w {
             if !map[row][col] {
                 continue;
             }
-            for delta in 1..(rows - row).min(cols - col) {
+            for delta in 1..(map.h - row).min(map.w - col) {
                 if map[row + delta][col] && map[row][col + delta] && map[row + delta][col + delta] {
                     res += 1;
                 }
@@ -31,23 +22,23 @@ pub fn part_a(input: &str) -> Answer {
 }
 
 pub fn part_b(input: &str) -> Answer {
-    let map = parse(input);
-    let rows = map.len() as i64;
-    let cols = map[0].len() as i64;
-
-    let is_valid = |i, j| i >= 0 && j >= 0 && i < rows && j < cols && map[i as usize][j as usize];
+    let map = Map::from_lines(input.trim().lines(), &|x| x == '#');
 
     let mut res = 0;
-    for row in 0..rows {
-        for col in 0..cols {
-            if !is_valid(row, col) {
+    for row in 0..map.h {
+        for col in 0..map.w {
+            if !map[row][col] {
                 continue;
             }
-            for drow in 1..(rows - row) {
-                for dcol in 0..(cols - col) {
-                    if is_valid(row + drow, col + dcol)
-                        && is_valid(row + drow - dcol, col + dcol + drow)
-                        && is_valid(row - dcol, col + drow)
+            for drow in 1..(map.h - row) {
+                let dcol_min = (row + drow + 1).saturating_sub(map.h);
+                let dcol_max = (map.w - col)
+                    .min(row + 1)
+                    .min(map.w.saturating_sub(col + drow));
+                for dcol in dcol_min..dcol_max {
+                    if map[row + drow][col + dcol]
+                        && map[row + drow - dcol][col + dcol + drow]
+                        && map[row - dcol][col + drow]
                     {
                         res += 1;
                     }
