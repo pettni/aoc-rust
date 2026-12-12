@@ -20,6 +20,11 @@ pub fn parse_char<'a, T>(
     map_res(anychar, f).parse(input)
 }
 
+/// Parse integer
+pub fn parse_i64(input: &str) -> IResult<&str, i64> {
+    map_res(digit1, |x| str::parse(x)).parse(input)
+}
+
 /// Parse non-empty string into a vector.
 pub fn parse_vector<'a, T>(
     input: &'a str,

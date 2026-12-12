@@ -4,14 +4,16 @@ pub mod day_01;
 pub mod day_02;
 pub mod day_03;
 pub mod day_04;
+pub mod day_05;
 
 pub mod day_xx;
 
-pub const ALL: [Solutions; 4] = [
+pub const ALL: [Solutions; 5] = [
     (day_01::part_a, day_01::part_b),
     (day_02::part_a, day_02::part_b),
     (day_03::part_a, day_03::part_b),
     (day_04::part_a, day_04::part_b),
+    (day_05::part_a, day_05::part_b),
 ];
 
 #[cfg(test)]
@@ -23,11 +25,12 @@ mod tests {
     use crate::Answer;
 
     #[rustfmt::skip]
-    const ANSWERS: [(Answer, Answer); 4] = [
+    const ANSWERS: [(Answer, Answer); 5] = [
         /* day 01 */ (Answer::Number(99912526), Answer::Number(544753692)),
         /* day 02 */ (Answer::Number(3625), Answer::Number(6007)),
         /* day 03 */ (Answer::Number(405), Answer::Number(2433)),
         /* day 04 */ (Answer::Number(8101), Answer::Number(1628)),
+        /* day 05 */ (Answer::Number(23672), Answer::Number(40676585)),
         /* day XX  (Answer::Unimplemented, Answer::Unimplemented) */
     ];
 
