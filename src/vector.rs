@@ -1,6 +1,6 @@
 use num_traits::NumAssignRef;
 use std::iter::Sum;
-use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Rem, Sub};
+use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Rem, Sub, SubAssign};
 use std::ops::{Index, IndexMut};
 
 use crate::dir::Dir;
@@ -159,6 +159,12 @@ impl<const N: usize, T: Scalar> Sub for Vector<N, T> {
 impl<const N: usize, T: Scalar> AddAssign for Vector<N, T> {
     fn add_assign(&mut self, rhs: Vector<N, T>) {
         self.iter_mut().zip(rhs.iter()).for_each(|(a, b)| *a += b);
+    }
+}
+
+impl<const N: usize, T: Scalar> SubAssign for Vector<N, T> {
+    fn sub_assign(&mut self, rhs: Vector<N, T>) {
+        self.iter_mut().zip(rhs.iter()).for_each(|(a, b)| *a -= b);
     }
 }
 

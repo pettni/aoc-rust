@@ -4,12 +4,9 @@ use std::{
 };
 
 /// Greatest common divisor of two numbers.
-pub fn gcd(mut n: u64, mut m: u64) -> u64 {
-    while m != 0 {
-        if m < n {
-            std::mem::swap(&mut m, &mut n);
-        }
-        m %= n
+pub fn gcd<T: num_traits::PrimInt>(mut n: T, mut m: T) -> T {
+    while !m.is_zero() {
+        (n, m) = (m, n % m);
     }
     n
 }

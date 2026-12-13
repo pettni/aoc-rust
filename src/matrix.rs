@@ -41,6 +41,15 @@ impl<T: Scalar> Matrix<T> {
         Self { rows, cols, data }
     }
 
+    pub fn from_vals(vals: &[T], rows: usize, cols: usize) -> Self {
+        assert_eq!(vals.len(), rows * cols);
+        Self {
+            rows,
+            cols,
+            data: vals.to_vec(),
+        }
+    }
+
     pub fn size(&self) -> usize {
         self.rows * self.cols
     }
@@ -188,7 +197,7 @@ where
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for row in 0..self.rows {
             for col in 0..self.cols {
-                write!(f, "{:}", self.data[self.cols * row + col])?;
+                fmt::Display::fmt(&self.data[self.cols * row + col], f)?;
                 if col < self.cols - 1 {
                     write!(f, " ")?;
                 }
