@@ -8,6 +8,7 @@ pub mod hash;
 pub mod heap;
 pub mod map2d;
 pub mod math;
+pub mod matrix;
 pub mod parsing;
 pub mod sol2024;
 pub mod sol2025;
@@ -20,6 +21,7 @@ pub enum Answer {
     #[default]
     Unimplemented,
     Number(i64),
+    NumberPair(i64, i64),
     String(&'static str),
 }
 
@@ -27,6 +29,7 @@ impl fmt::Display for Answer {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Answer::Number(n) => n.fmt(f),
+            Answer::NumberPair(n1, n2) => write!(f, "{},{}", n1, n2),
             Answer::String(s) => s.fmt(f),
             Answer::Unimplemented => "Unimplemented".fmt(f),
         }

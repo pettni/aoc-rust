@@ -55,6 +55,26 @@ impl<const N: usize, T: Scalar> Vector<N, T> {
     pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut T> {
         self.data.iter_mut()
     }
+
+    pub fn cwise_max(&self, rhs: &Self) -> Self
+    where
+        T: Ord,
+    {
+        self.iter()
+            .zip(rhs.iter())
+            .map(|(a, b)| *a.max(b))
+            .collect::<Vector<N, T>>()
+    }
+
+    pub fn cwise_min(&self, rhs: &Self) -> Self
+    where
+        T: Ord,
+    {
+        self.iter()
+            .zip(rhs.iter())
+            .map(|(a, b)| *a.min(b))
+            .collect::<Vector<N, T>>()
+    }
 }
 
 // Generic traits
@@ -207,6 +227,10 @@ impl<T: Scalar> Vec2<T> {
 
     pub fn y(self) -> T {
         self.data[1]
+    }
+
+    pub fn tpl(self) -> (T, T) {
+        (self.data[0], self.data[1])
     }
 
     pub fn x_mut(&mut self) -> &mut T {
