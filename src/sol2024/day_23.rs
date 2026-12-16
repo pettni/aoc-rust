@@ -80,7 +80,7 @@ pub fn part_b(input: &str) -> Answer {
         }
     }
 
-    Answer::String(best_clique.join(",").leak::<'static>())
+    Answer::String(best_clique.join(",").into())
 }
 
 #[cfg(test)]
@@ -132,6 +132,6 @@ mod tests {
     #[test]
     fn test_part_b() {
         let result = part_b(TEST_INPUT);
-        assert_eq!(result, Answer::String("co,de,ka,ta"));
+        assert_eq!(result, Answer::String("co,de,ka,ta".into()));
     }
 }

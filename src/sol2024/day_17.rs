@@ -93,7 +93,7 @@ pub fn part_a(input: &str) -> Answer {
             .map(|x| x.to_string())
             .collect::<Vec<_>>()
             .join(",")
-            .leak::<'static>(),
+            .into(),
     )
 }
 
@@ -220,7 +220,7 @@ mod tests {
     #[test]
     fn test_part_a() {
         let result = part_a(TEST_INPUT);
-        assert_eq!(result, Answer::String("4,6,3,5,6,3,5,2,1,0"));
+        assert_eq!(result, Answer::String("4,6,3,5,6,3,5,2,1,0".into()));
     }
 
     const TEST_INPUT_B: &str = indoc! {"

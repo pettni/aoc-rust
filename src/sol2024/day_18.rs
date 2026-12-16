@@ -1,9 +1,9 @@
 use std::collections::VecDeque;
 
-use crate::dir::{Dir, DIRECTIONS};
+use crate::Answer;
+use crate::dir::{DIRECTIONS, Dir};
 use crate::map2d::Map;
 use crate::vector::Vec2i;
-use crate::Answer;
 
 fn parse(input: &str) -> Vec<Vec2i> {
     input
@@ -114,7 +114,7 @@ fn solve_part_b(input: &str, h: usize, w: usize, n: usize) -> Answer {
         run_bfs(&map, &mut inc_queue, &mut costmap);
 
         if costmap[(h - 1, w - 1)] == u64::MAX {
-            return Answer::String(format!("{},{}", p.x(), p.y()).leak::<'static>());
+            return Answer::String(format!("{},{}", p.x(), p.y()).into());
         }
     }
 
@@ -167,6 +167,6 @@ mod tests {
     #[test]
     fn test_part_b() {
         let result = solve_part_b(TEST_INPUT, 7, 7, 12);
-        assert_eq!(result, Answer::String("6,1"));
+        assert_eq!(result, Answer::String("6,1".into()));
     }
 }

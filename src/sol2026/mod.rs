@@ -7,10 +7,11 @@ pub mod day_04;
 pub mod day_05;
 pub mod day_06;
 pub mod day_07;
+pub mod day_08;
 
 pub mod day_xx;
 
-pub const ALL: [Solutions; 7] = [
+pub const ALL: [Solutions; 8] = [
     (day_01::part_a, day_01::part_b),
     (day_02::part_a, day_02::part_b),
     (day_03::part_a, day_03::part_b),
@@ -18,18 +19,19 @@ pub const ALL: [Solutions; 7] = [
     (day_05::part_a, day_05::part_b),
     (day_06::part_a, day_06::part_b),
     (day_07::part_a, day_07::part_b),
+    (day_08::part_a, day_08::part_b),
 ];
 
 #[cfg(test)]
 mod tests {
     use crate::get_default_data_path;
-    use std::{fs, path::PathBuf};
+    use std::{borrow::Cow, fs, path::PathBuf};
 
     use super::*;
     use crate::Answer;
 
     #[rustfmt::skip]
-    const ANSWERS: [(Answer, Answer); 7] = [
+    const ANSWERS: [(Answer, Answer); 8] = [
         /* day 01 */ (Answer::Number(99912526), Answer::Number(544753692)),
         /* day 02 */ (Answer::Number(3625), Answer::Number(6007)),
         /* day 03 */ (Answer::Number(405), Answer::Number(2433)),
@@ -37,6 +39,7 @@ mod tests {
         /* day 05 */ (Answer::Number(23672), Answer::Number(40676585)),
         /* day 06 */ (Answer::Number(1591), Answer::NumberPair(43,53)),
         /* day 07 */ (Answer::NumberPair(11331,11094), Answer::NumberPair(19932,13975)),
+        /* day 08 */ (Answer::String(Cow::Borrowed("sjgdckfjgdpsdcsj")), Answer::String(Cow::Borrowed("psgcdpskfjjscdps"))),
         /* day XX  (Answer::Unimplemented, Answer::Unimplemented) */
     ];
 

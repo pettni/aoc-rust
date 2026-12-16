@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 
 use crate::Answer;
 use crate::hash::{FxHashSet, FxHashSetBuilder};
-use crate::parsing::parse_i64;
+use crate::parsing::parse_integer;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -44,12 +44,13 @@ impl Button {
 
 fn buttons(input: &str) -> IResult<&str, Vec<Button>> {
     let one_button = alt((
-        map(separated_pair(parse_i64, tag("->"), parse_i64), |(a, b)| {
-            Button::Replace { from: a, to: b }
-        }),
-        map(parse_i64, |n| Button::Append(n)),
-        preceded(tag("*"), map(parse_i64, |n| Button::Multiply(n))),
-        preceded(tag("/"), map(parse_i64, |n| Button::Divide(n))),
+        map(
+            separated_pair(parse_integer, tag("->"), parse_integer),
+            |(a, b)| Button::Replace { from: a, to: b },
+        ),
+        map(parse_integer, |n| Button::Append(n)),
+        preceded(tag("*"), map(parse_integer, |n| Button::Multiply(n))),
+        preceded(tag("/"), map(parse_integer, |n| Button::Divide(n))),
         map(tag("oct"), |_| Button::Octal),
         map(tag("bksp"), |_| Button::Backspace),
     ));

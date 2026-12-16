@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::fmt;
 use std::path::PathBuf;
 
@@ -23,7 +24,7 @@ pub enum Answer {
     Unimplemented,
     Number(i64),
     NumberPair(i64, i64),
-    String(&'static str),
+    String(Cow<'static, str>),
 }
 
 impl fmt::Display for Answer {

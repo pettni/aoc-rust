@@ -1,3 +1,5 @@
+use std::str::FromStr;
+
 use nom::{
     IResult, Parser,
     bytes::complete::take_till1,
@@ -21,8 +23,8 @@ pub fn parse_char<'a, T>(
 }
 
 /// Parse integer
-pub fn parse_i64(input: &str) -> IResult<&str, i64> {
-    map_res(digit1, |x| str::parse(x)).parse(input)
+pub fn parse_integer<T: FromStr>(input: &str) -> IResult<&str, T> {
+    map_res(digit1, |x| str::parse::<T>(x)).parse(input)
 }
 
 /// Parse non-empty string into a vector.

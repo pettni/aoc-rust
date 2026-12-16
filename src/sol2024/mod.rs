@@ -59,7 +59,7 @@ pub const ALL: [Solutions; 25] = [
 #[cfg(test)]
 mod tests {
     use crate::get_default_data_path;
-    use std::{fs, path::PathBuf};
+    use std::{borrow::Cow, fs, path::PathBuf};
 
     use super::*;
     use crate::Answer;
@@ -82,13 +82,13 @@ mod tests {
         /* day 14 */ (Answer::Number(236628054), Answer::Number(7584)),
         /* day 15 */ (Answer::Number(1465523), Answer::Number(1471049)),
         /* day 16 */ (Answer::Number(143580), Answer::Number(645)),
-        /* day 17 */ (Answer::String("3,6,7,0,5,7,3,1,4"), Answer::Number(164278496489149)),
-        /* day 18 */ (Answer::Number(360), Answer::String("58,62")),
+        /* day 17 */ (Answer::String(Cow::Borrowed("3,6,7,0,5,7,3,1,4")), Answer::Number(164278496489149)),
+        /* day 18 */ (Answer::Number(360), Answer::String(Cow::Borrowed("58,62"))),
         /* day 19 */ (Answer::Number(347), Answer::Number(919219286602165)),
         /* day 20 */ (Answer::Number(1289), Answer::Number(982425)),
         /* day 21 */ (Answer::Number(164960), Answer::Number(205620604017764)),
         /* day 22 */ (Answer::Number(14622549304), Answer::Number(1735)),
-        /* day 23 */ (Answer::Number(1227), Answer::String("cl,df,ft,ir,iy,ny,qp,rb,sh,sl,sw,wm,wy")),
+        /* day 23 */ (Answer::Number(1227), Answer::String(Cow::Borrowed("cl,df,ft,ir,iy,ny,qp,rb,sh,sl,sw,wm,wy"))),
         /* day 24 */ (Answer::Number(69201640933606), Answer::Unimplemented),
         /* day 25 */ (Answer::Number(3242), Answer::Unimplemented),
     ];

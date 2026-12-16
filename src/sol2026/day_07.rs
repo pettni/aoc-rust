@@ -1,6 +1,6 @@
 use crate::hash::{FxHashMap, FxHashMapBuilder};
 use crate::lineq::{Equation, LinearSystem, solve_linear_system};
-use crate::parsing::parse_i64;
+use crate::parsing::parse_integer;
 use crate::{Answer, vector::Vec2i};
 use nom::character::complete::newline;
 use nom::character::one_of;
@@ -25,14 +25,14 @@ enum Location {
 
 fn parse(input: &str) -> IResult<&str, Vec<(&str, Location)>> {
     let signed = |input| {
-        pair(one_of("+-"), parse_i64)
+        pair(one_of("+-"), parse_integer::<i64>)
             .map(|(sign, n)| if sign == '-' { -n } else { n })
             .parse(input)
     };
 
     let at = preceded(
         (tag("at"), space1),
-        separated_pair(parse_i64, tag(","), parse_i64),
+        separated_pair(parse_integer, tag(","), parse_integer),
     )
     .map(|(c1, c2)| Location::At(Vec2i::new(c1, c2)));
 
