@@ -78,6 +78,11 @@ impl<T> Map<T> {
         Map { h, w, data }
     }
 
+    /// Size of map
+    pub fn size(&self) -> usize {
+        self.h * self.w
+    }
+
     // Create new map with same size.
     pub fn same_size_with<S: Clone>(&self, val: S) -> Map<S> {
         Map {

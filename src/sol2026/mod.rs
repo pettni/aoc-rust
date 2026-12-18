@@ -8,10 +8,11 @@ pub mod day_05;
 pub mod day_06;
 pub mod day_07;
 pub mod day_08;
+pub mod day_09;
 
 pub mod day_xx;
 
-pub const ALL: [Solutions; 8] = [
+pub const ALL: [Solutions; 9] = [
     (day_01::part_a, day_01::part_b),
     (day_02::part_a, day_02::part_b),
     (day_03::part_a, day_03::part_b),
@@ -20,6 +21,7 @@ pub const ALL: [Solutions; 8] = [
     (day_06::part_a, day_06::part_b),
     (day_07::part_a, day_07::part_b),
     (day_08::part_a, day_08::part_b),
+    (day_09::part_a, day_09::part_b),
 ];
 
 #[cfg(test)]
@@ -31,7 +33,7 @@ mod tests {
     use crate::Answer;
 
     #[rustfmt::skip]
-    const ANSWERS: [(Answer, Answer); 8] = [
+    const ANSWERS: [(Answer, Answer); 9] = [
         /* day 01 */ (Answer::Number(99912526), Answer::Number(544753692)),
         /* day 02 */ (Answer::Number(3625), Answer::Number(6007)),
         /* day 03 */ (Answer::Number(405), Answer::Number(2433)),
@@ -40,6 +42,7 @@ mod tests {
         /* day 06 */ (Answer::Number(1591), Answer::NumberPair(43,53)),
         /* day 07 */ (Answer::NumberPair(11331,11094), Answer::NumberPair(19932,13975)),
         /* day 08 */ (Answer::String(Cow::Borrowed("sjgdckfjgdpsdcsj")), Answer::String(Cow::Borrowed("psgcdpskfjjscdps"))),
+        /* day 09 */ (Answer::Number(8023509727), Answer::Number(8776825166)),
         /* day XX  (Answer::Unimplemented, Answer::Unimplemented) */
     ];
 

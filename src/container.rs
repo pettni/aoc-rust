@@ -11,6 +11,14 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticStack<T, CAPACITY> {
         }
     }
 
+    pub fn from_iter(ts: impl Iterator<Item = T>) -> Self {
+        let mut ret = Self::new();
+        for t in ts {
+            ret.push(t);
+        }
+        ret
+    }
+
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -35,11 +43,28 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticStack<T, CAPACITY> {
         self.ptr -= 1;
         Some(ret)
     }
+
+    pub fn top(&mut self) -> Option<&T> {
+        if self.is_empty() {
+            return None;
+        }
+        Some(&self.data[self.ptr - 1])
+    }
 }
 
 impl<T: Copy + Default, const CAPACITY: usize> Default for StaticStack<T, CAPACITY> {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl<T: Default + Copy, const CAPACITY: usize> FromIterator<T> for StaticStack<T, CAPACITY> {
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        let mut ret: StaticStack<T, CAPACITY> = StaticStack::new();
+        for t in iter.into_iter() {
+            ret.push(t);
+        }
+        ret
     }
 }
 
