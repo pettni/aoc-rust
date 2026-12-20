@@ -1,5 +1,5 @@
 use crate::Answer;
-use crate::container::StaticStack;
+use crate::container::StaticVec;
 use crate::dir::{DIRECTIONS, Dir};
 use crate::map2d::Map;
 use crate::vector::Vec2i;
@@ -155,7 +155,7 @@ pub fn part_b(input: &str) -> Answer {
         .filter(|(_, v)| **v == '.')
         .map(|(ij, _)| ij)
         .collect::<Vec<_>>();
-    let mut assigned: Vec<(Vec2i, StaticStack<char, 6>)> = Vec::with_capacity(map.h * map.w);
+    let mut assigned: Vec<(Vec2i, StaticVec<char, 6>)> = Vec::with_capacity(map.h * map.w);
 
     while let Some(test_ij) = unassigned.last().cloned() {
         let mut candidates = "|-FJ7L"
@@ -163,9 +163,9 @@ pub fn part_b(input: &str) -> Answer {
             .filter(|c| {
                 is_valid(&map, &test_ij, *c) && !creates_loop(&map, &test_ij, *c, num_blocked)
             })
-            .collect::<StaticStack<char, 6>>();
+            .collect::<StaticVec<char, 6>>();
 
-        if let Some(c) = candidates.pop() {
+        if let Some(c) = candidates.pop_back() {
             // new assignment
             map[&test_ij] = c;
             assigned.push((test_ij, candidates));
@@ -182,7 +182,7 @@ pub fn part_b(input: &str) -> Answer {
 
             // advance to next candidate
             let last_ij = assigned.last().unwrap().0;
-            if let Some(next_opt) = assigned.last_mut().unwrap().1.pop() {
+            if let Some(next_opt) = assigned.last_mut().unwrap().1.pop_back() {
                 map[&last_ij] = next_opt;
             }
         }

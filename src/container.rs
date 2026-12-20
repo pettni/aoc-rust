@@ -1,11 +1,17 @@
-pub struct StaticStack<T, const CAPACITY: usize> {
+use std::{
+    hash::{Hash, Hasher},
+    ops::Index,
+};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StaticVec<T, const CAPACITY: usize> {
     data: [T; CAPACITY],
     ptr: usize,
 }
 
-impl<T: Copy + Default, const CAPACITY: usize> StaticStack<T, CAPACITY> {
+impl<T: Copy + Default, const CAPACITY: usize> StaticVec<T, CAPACITY> {
     pub fn new() -> Self {
-        StaticStack {
+        StaticVec {
             data: [T::default(); CAPACITY],
             ptr: 0,
         }
@@ -14,7 +20,7 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticStack<T, CAPACITY> {
     pub fn from_iter(ts: impl Iterator<Item = T>) -> Self {
         let mut ret = Self::new();
         for t in ts {
-            ret.push(t);
+            ret.push_back(t);
         }
         ret
     }
@@ -27,7 +33,7 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticStack<T, CAPACITY> {
         self.ptr
     }
 
-    pub fn push(&mut self, element: T) {
+    pub fn push_back(&mut self, element: T) {
         if self.ptr >= CAPACITY {
             panic!("Out of stack");
         }
@@ -35,7 +41,7 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticStack<T, CAPACITY> {
         self.ptr += 1;
     }
 
-    pub fn pop(&mut self) -> Option<T> {
+    pub fn pop_back(&mut self) -> Option<T> {
         if self.is_empty() {
             return None;
         }
@@ -44,7 +50,25 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticStack<T, CAPACITY> {
         Some(ret)
     }
 
-    pub fn top(&mut self) -> Option<&T> {
+    pub fn get(&self, i: usize) -> Option<&T> {
+        if i >= self.ptr {
+            return None;
+        }
+        Some(&self.data[i])
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.data.iter().take(self.ptr)
+    }
+
+    pub fn get_mut(&mut self, i: usize) -> Option<&mut T> {
+        if i >= self.ptr {
+            return None;
+        }
+        Some(&mut self.data[i])
+    }
+
+    pub fn last(&mut self) -> Option<&T> {
         if self.is_empty() {
             return None;
         }
@@ -52,19 +76,35 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticStack<T, CAPACITY> {
     }
 }
 
-impl<T: Copy + Default, const CAPACITY: usize> Default for StaticStack<T, CAPACITY> {
+impl<T: Copy + Default, const CAPACITY: usize> Default for StaticVec<T, CAPACITY> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl<T: Default + Copy, const CAPACITY: usize> FromIterator<T> for StaticStack<T, CAPACITY> {
+impl<T: Copy + Default, const CAPACITY: usize> FromIterator<T> for StaticVec<T, CAPACITY> {
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
-        let mut ret: StaticStack<T, CAPACITY> = StaticStack::new();
+        let mut ret: StaticVec<T, CAPACITY> = StaticVec::new();
         for t in iter.into_iter() {
-            ret.push(t);
+            ret.push_back(t);
         }
         ret
+    }
+}
+
+/// Index with Vec2i = (x, y).
+impl<T, const CAPACITY: usize> Index<usize> for StaticVec<T, CAPACITY> {
+    type Output = T;
+    fn index(&self, i: usize) -> &Self::Output {
+        &self.data[i]
+    }
+}
+
+impl<T: Default + Copy + Hash, const CAPACITY: usize> Hash for StaticVec<T, CAPACITY> {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        for x in self.iter() {
+            x.hash(state);
+        }
     }
 }
 
@@ -150,16 +190,16 @@ mod tests {
 
     #[test]
     fn test_stack() {
-        let mut stack = StaticStack::<u32, 32>::new();
+        let mut stack = StaticVec::<u32, 32>::new();
         assert!(stack.is_empty());
-        assert_eq!(stack.pop(), None);
-        stack.push(1);
-        stack.push(2);
-        stack.push(3);
+        assert_eq!(stack.pop_back(), None);
+        stack.push_back(1);
+        stack.push_back(2);
+        stack.push_back(3);
         assert_eq!(stack.len(), 3);
-        assert_eq!(stack.pop(), Some(3));
-        assert_eq!(stack.pop(), Some(2));
-        assert_eq!(stack.pop(), Some(1));
+        assert_eq!(stack.pop_back(), Some(3));
+        assert_eq!(stack.pop_back(), Some(2));
+        assert_eq!(stack.pop_back(), Some(1));
     }
 
     #[test]

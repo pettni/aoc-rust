@@ -154,6 +154,19 @@ impl<T> Map<T> {
             false => None,
         }
     }
+
+    /// Map to other type
+    pub fn map<S, F>(&self, f: F) -> Map<S>
+    where
+        S: Clone,
+        F: FnMut(&T) -> S,
+    {
+        Map::<S> {
+            h: self.h,
+            w: self.w,
+            data: self.data.iter().map(f).collect::<Vec<_>>(),
+        }
+    }
 }
 
 impl<T> fmt::Display for Map<T>
@@ -163,10 +176,10 @@ where
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for row in 0..self.h {
             for col in 0..self.w {
-                write!(f, "{:}", self.data[self.w * row + col])?
+                fmt::Display::fmt(&self.data[self.w * row + col], f)?;
             }
             if row < self.h - 1 {
-                writeln!(f)?
+                writeln!(f)?;
             }
         }
         Ok(())

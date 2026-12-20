@@ -1,5 +1,5 @@
-use crate::container::StaticStack;
 use crate::Answer;
+use crate::container::StaticVec;
 use itertools::Itertools;
 use rayon::prelude::*;
 
@@ -37,10 +37,10 @@ fn next_pow10(x: u64) -> u64 {
 fn is_solvable<const PARTB: bool>(problem: &Problem) -> bool {
     let n = problem.numbers.len();
 
-    let mut stack = StaticStack::<(u64, usize), 64>::default(); // (remainder, idx)
-    stack.push((problem.target, 0));
+    let mut stack = StaticVec::<(u64, usize), 64>::default(); // (remainder, idx)
+    stack.push_back((problem.target, 0));
 
-    while let Some((remainder, idx)) = stack.pop() {
+    while let Some((remainder, idx)) = stack.pop_back() {
         if idx == n {
             if remainder == 0 {
                 return true;
@@ -49,18 +49,18 @@ fn is_solvable<const PARTB: bool>(problem: &Problem) -> bool {
             let x = problem.numbers[n - idx - 1];
             // remainder = f(head) + x => f(head) = remainder - x
             if remainder >= x {
-                stack.push((remainder - x, idx + 1));
+                stack.push_back((remainder - x, idx + 1));
             }
             if PARTB {
                 // remainder = f(head) .. x => f(head) = remainder / np10(x)
                 let np10 = next_pow10(x);
                 if remainder % np10 == x {
-                    stack.push((remainder / np10, idx + 1));
+                    stack.push_back((remainder / np10, idx + 1));
                 }
             }
             // remainder = f(head) * x => f(head) = remainder / x
             if remainder % x == 0 {
-                stack.push((remainder / x, idx + 1));
+                stack.push_back((remainder / x, idx + 1));
             }
         }
     }
