@@ -1,6 +1,6 @@
-use crate::dir::Dir;
+use crate::dir::{DIRECTIONS, Dir};
 use crate::vector::Vec2i;
-use std::{fmt, str::Lines};
+use std::fmt;
 
 pub use std::ops::{Index, IndexMut};
 
@@ -60,12 +60,13 @@ impl<T> Map<T> {
         Map { h, w, data }
     }
 
-    /// Create map from lines.
-    pub fn from_lines<F>(lines: Lines, f: &F) -> Map<T>
+    /// Create map from line iterator (e.g. str.lines()).
+    pub fn from_lines<'a, I, F>(iter: I, f: &F) -> Map<T>
     where
+        I: Iterator<Item = &'a str>,
         F: Fn(char) -> T,
     {
-        let iters = lines.map(|l| l.chars().map(f));
+        let iters = iter.map(|l| l.chars().map(f));
         Map::from_iterators(iters)
     }
 
@@ -110,6 +111,26 @@ impl<T> Map<T> {
     /// Check if coordinate is within map bounds.
     pub fn contains(&self, p: &Vec2i) -> bool {
         p.is_in_grid(self.h, self.w)
+    }
+
+    /// Check if coordinate is within map bounds.
+    pub fn on_edge(&self, p: &Vec2i, d: Dir) -> bool {
+        if !self.contains(p) {
+            return false;
+        }
+
+        match d {
+            Dir::N => p.y() == 0,
+            Dir::S => p.y() == self.h as i64 - 1,
+            Dir::W => p.x() == 0,
+            Dir::E => p.x() == self.w as i64 - 1,
+            _ => panic!("Invalid edge {:?} for map", d),
+        }
+    }
+
+    /// Check if coordinate is within map bounds.
+    pub fn on_any_edge(&self, p: &Vec2i) -> bool {
+        p.is_in_grid(self.h, self.w) && DIRECTIONS.iter().any(|d| self.on_edge(p, *d))
     }
 
     /// Iterate over coordinates.

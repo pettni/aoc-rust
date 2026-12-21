@@ -1,3 +1,4 @@
+use core::fmt;
 use num_traits::NumAssignRef;
 use std::iter::Sum;
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Rem, Sub, SubAssign};
@@ -218,6 +219,27 @@ impl<const N: usize, T: Scalar> Rem<T> for Vector<N, T> {
     }
 }
 
+// Formatting
+
+impl<const N: usize, T: Scalar> fmt::Display for Vector<N, T>
+where
+    T: fmt::Display + Sized,
+{
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "[")?;
+        let mut iter = self.data.iter();
+        if let Some(first) = iter.next() {
+            fmt::Display::fmt(&first, f)?;
+            for el in iter {
+                write!(f, ",")?;
+                fmt::Display::fmt(&el, f)?;
+            }
+        }
+        write!(f, "]")?;
+        Ok(())
+    }
+}
+
 // Specializations
 
 pub type Vec2<T> = Vector<2, T>;
@@ -318,6 +340,14 @@ impl Vec2i {
             Dir::NW => (-d, -d),
         };
         Self::new(self.x() + dx, self.y() + dy)
+    }
+
+    pub fn with_x(&self, x: i64) -> Self {
+        Self::new(x, self.y())
+    }
+
+    pub fn with_y(&self, y: i64) -> Self {
+        Self::new(self.x(), y)
     }
 
     /// Check if (x,y) is contained in [0, w)x(0, h)

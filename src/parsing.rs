@@ -49,21 +49,11 @@ pub fn parse_vector<'a, T>(
 }
 
 /// Parse multi-line string into a 2D matrix.
-pub fn parse_matrix_strict<'a, T>(
-    input: &'a str,
-    f: &dyn Fn(char) -> Result<T, String>,
-) -> IResult<&'a str, Vec<Vec<T>>> {
-    let mut parser = separated_list1(newline, |x| parse_vector(x, f));
-    parser.parse(input)
-}
-
-/// Parse a multi-line string into a 2D matrix.
-/// Consumes and ignores leading and trailing newlines (if present).
 pub fn parse_matrix<'a, T>(
     input: &'a str,
     f: &dyn Fn(char) -> Result<T, String>,
 ) -> IResult<&'a str, Vec<Vec<T>>> {
-    let mut parser = delimited(multispace0, |x| parse_matrix_strict(x, f), multispace0);
+    let mut parser = separated_list1(newline, |x| parse_vector(x, f));
     parser.parse(input)
 }
 
@@ -212,7 +202,7 @@ mod tests {
         101010
         010101
 "#;
-        let result = parse_matrix(matrix_str, &char_to_bool);
+        let result = parse_matrix(matrix_str.trim(), &char_to_bool);
         assert!(result.is_ok());
         assert_eq!(
             result.unwrap().1,
@@ -244,7 +234,7 @@ mod tests {
         let matrix_str = r#"
         XOXOXO
         OXOXOX"#;
-        let result = parse_matrix(matrix_str, &char_to_cellvalue);
+        let result = parse_matrix(matrix_str.trim(), &char_to_cellvalue);
         assert!(result.is_ok());
         assert!(
             result.as_ref().unwrap().1[0]

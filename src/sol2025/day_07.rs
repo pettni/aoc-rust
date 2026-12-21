@@ -1,5 +1,5 @@
-use crate::parsing::{identity, parse_matrix};
 use crate::Answer;
+use crate::parsing::{identity, parse_matrix};
 
 pub fn part_a(input: &str) -> Answer {
     let data = parse_matrix(input, &identity).unwrap().1;
