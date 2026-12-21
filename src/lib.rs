@@ -7,6 +7,7 @@ pub mod dir;
 pub mod dsa;
 pub mod hash;
 pub mod heap;
+pub mod ival;
 pub mod lineq;
 pub mod map2d;
 pub mod math;

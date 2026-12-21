@@ -32,3 +32,9 @@ cargo test -- --ignored
 |2025 | 12      | Exhaustive tetris |
 
 
+## Suboptimal solutions
+
+|Year | Problem | Description |
+|----:|:--------|-------------|
+|2026 | 9b      | Use a DSA to iterate on leaves (open path segments) and detect loops |
+

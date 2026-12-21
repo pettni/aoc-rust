@@ -1,12 +1,15 @@
-use std::str::FromStr;
+use std::{ops::Neg, str::FromStr};
 
 use nom::{
     IResult, Parser,
     bytes::complete::take_till1,
-    character::complete::{anychar, digit1, multispace0, newline, not_line_ending, space0, space1},
-    combinator::{all_consuming, complete, map_parser, map_res, verify},
+    character::{
+        complete::{anychar, digit1, multispace0, newline, not_line_ending, space0, space1},
+        one_of,
+    },
+    combinator::{all_consuming, complete, map_parser, map_res, opt, verify},
     multi::{many1, separated_list1},
-    sequence::{delimited, preceded},
+    sequence::{delimited, pair, preceded},
 };
 
 /// Any non-space character
@@ -25,6 +28,13 @@ pub fn parse_char<'a, T>(
 /// Parse integer
 pub fn parse_integer<T: FromStr>(input: &str) -> IResult<&str, T> {
     map_res(digit1, |x| str::parse::<T>(x)).parse(input)
+}
+
+/// Parse signed integer
+pub fn parse_signed_integer<T: FromStr + Neg<Output = T>>(input: &str) -> IResult<&str, T> {
+    pair(opt(one_of("+-")), parse_integer::<T>)
+        .map(|(maybe_sign, n)| if let Some('-') = maybe_sign { -n } else { n })
+        .parse(input)
 }
 
 /// Parse non-empty string into a vector.

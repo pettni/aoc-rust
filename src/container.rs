@@ -20,7 +20,7 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticVec<T, CAPACITY> {
     pub fn from_iter(ts: impl Iterator<Item = T>) -> Self {
         let mut ret = Self::new();
         for t in ts {
-            ret.push_back(t);
+            ret.push(t);
         }
         ret
     }
@@ -33,7 +33,7 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticVec<T, CAPACITY> {
         self.ptr
     }
 
-    pub fn push_back(&mut self, element: T) {
+    pub fn push(&mut self, element: T) {
         if self.ptr >= CAPACITY {
             panic!("Out of stack");
         }
@@ -86,9 +86,18 @@ impl<T: Copy + Default, const CAPACITY: usize> FromIterator<T> for StaticVec<T, 
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
         let mut ret: StaticVec<T, CAPACITY> = StaticVec::new();
         for t in iter.into_iter() {
-            ret.push_back(t);
+            ret.push(t);
         }
         ret
+    }
+}
+
+impl<T: Copy + Default, const CAPACITY: usize> IntoIterator for StaticVec<T, CAPACITY> {
+    type Item = T;
+    type IntoIter = std::iter::Take<std::array::IntoIter<T, CAPACITY>>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.data.into_iter().take(self.ptr)
     }
 }
 
@@ -193,9 +202,9 @@ mod tests {
         let mut stack = StaticVec::<u32, 32>::new();
         assert!(stack.is_empty());
         assert_eq!(stack.pop_back(), None);
-        stack.push_back(1);
-        stack.push_back(2);
-        stack.push_back(3);
+        stack.push(1);
+        stack.push(2);
+        stack.push(3);
         assert_eq!(stack.len(), 3);
         assert_eq!(stack.pop_back(), Some(3));
         assert_eq!(stack.pop_back(), Some(2));

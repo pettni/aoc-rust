@@ -1,42 +1,9 @@
 use crate::Answer;
+use crate::ival::Ival;
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy, PartialOrd, Ord)]
-struct Ival {
-    lo: i64,
-    hi: i64,
-}
-
-impl Ival {
-    fn from_str(data: &str) -> Self {
-        let mut spl = data.split("-").map(|x| x.parse::<i64>().unwrap());
-        Ival {
-            lo: spl.next().unwrap(),
-            hi: spl.next().unwrap(),
-        }
-    }
-
-    fn len(&self) -> i64 {
-        std::cmp::max(0, self.hi - self.lo + 1)
-    }
-
-    fn contains(self, x: i64) -> bool {
-        self.lo <= x && x <= self.hi
-    }
-
-    fn overlap(self, other: &Ival) -> bool {
-        std::cmp::max(self.lo, other.lo) <= std::cmp::min(self.hi, other.hi)
-    }
-
-    fn merge(self, other: &Ival) -> Ival {
-        if !self.overlap(other) {
-            unreachable!("Tried to merge non-overlapping interval");
-        }
-
-        Ival {
-            lo: std::cmp::min(self.lo, other.lo),
-            hi: std::cmp::max(self.hi, other.hi),
-        }
-    }
+fn ival_from_str(data: &str) -> Ival {
+    let mut spl = data.split("-").map(|x| x.parse::<i64>().unwrap());
+    Ival::new(spl.next().unwrap(), spl.next().unwrap())
 }
 
 pub fn part_a(input: &str) -> Answer {
@@ -45,7 +12,7 @@ pub fn part_a(input: &str) -> Answer {
         .next()
         .unwrap()
         .lines()
-        .map(Ival::from_str)
+        .map(ival_from_str)
         .collect::<Vec<_>>();
     let num_fresh = spl
         .next()
@@ -64,7 +31,7 @@ pub fn part_b(input: &str) -> Answer {
         .next()
         .unwrap()
         .lines()
-        .map(Ival::from_str)
+        .map(ival_from_str)
         .collect::<Vec<_>>();
 
     ranges.sort();
