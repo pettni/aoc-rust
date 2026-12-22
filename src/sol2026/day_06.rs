@@ -168,4 +168,10 @@ mod tests {
         );
         assert_eq!(result, Answer::NumberPair(12, 22));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(2026, 6, Answer::Number(1591), Answer::NumberPair(43, 53));
+    }
 }

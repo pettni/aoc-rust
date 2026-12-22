@@ -211,4 +211,10 @@ mod tests {
         let result = solve::<true>(TEST_INPUT_REDDIT, 20, 28);
         assert_eq!(result, Answer::Number(436 + 299));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(2024, 20, Answer::Number(1289), Answer::Number(982425));
+    }
 }

@@ -169,4 +169,15 @@ mod tests {
         let result = solve_part_b(TEST_INPUT, 7, 7, 12);
         assert_eq!(result, Answer::String("6,1".into()));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(
+            2024,
+            18,
+            Answer::Number(360),
+            Answer::String("58,62".into()),
+        );
+    }
 }

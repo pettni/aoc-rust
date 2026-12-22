@@ -20,8 +20,11 @@ cargo test
 # Test a specific day only
 cargo test sol2026::day_01
 
-# Test actual solutions (requires test data)
-cargo test -- --ignored
+# Test one day with personal input
+cargo test --release sol2026::day_01 -- --ignored
+
+# Test all days with personal inputs
+cargo test --release -- --ignored
 ```
 
 ## Missing solutions

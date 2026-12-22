@@ -111,4 +111,10 @@ mod tests {
         let result = part_b(TEST_INPUT);
         assert_eq!(result, Answer::Number(35332647));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(2026, 5, Answer::Number(23672), Answer::Number(40676585));
+    }
 }

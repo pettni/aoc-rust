@@ -101,4 +101,10 @@ mod tests {
         let result = part_b(TEST_INPUT);
         assert_eq!(result, Answer::Unimplemented);
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(2024, 25, Answer::Number(3242), Answer::Unimplemented);
+    }
 }

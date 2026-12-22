@@ -134,4 +134,15 @@ mod tests {
         let result = part_b(TEST_INPUT);
         assert_eq!(result, Answer::NumberPair(11031, 13619));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(
+            2026,
+            7,
+            Answer::NumberPair(11331, 11094),
+            Answer::NumberPair(19932, 13975),
+        );
+    }
 }

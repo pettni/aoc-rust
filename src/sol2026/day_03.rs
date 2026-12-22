@@ -153,4 +153,10 @@ mod tests {
         assert_eq!(part_b(TEST_INPUT8), Answer::Number(5));
         assert_eq!(part_b(TEST_INPUT9), Answer::Number(196));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(2026, 3, Answer::Number(405), Answer::Number(2433));
+    }
 }

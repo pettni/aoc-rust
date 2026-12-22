@@ -1,4 +1,4 @@
-use aoc::{get_default_data_path, Answer, Solutions};
+use aoc::{Answer, YEARS, get_default_data_path, get_solutions};
 use clap::{ArgAction, Parser, Subcommand};
 use std::fs;
 use std::hint::black_box;
@@ -24,9 +24,9 @@ enum Commands {
 
 #[derive(Parser)]
 struct RunArgs {
-    #[arg(short, long, default_value = "2026")]
+    #[arg(short, long, default_value_t = YEARS.last().unwrap().0)]
     pub year: u32,
-    #[arg(short, long, default_value=None)]
+    #[arg(short, long, value_parser = clap::value_parser!(u32).range(1..))]
     pub day: u32,
     #[arg(short, long, default_value=None)]
     pub input: Option<PathBuf>,
@@ -54,44 +54,17 @@ fn part_run(f: impl Fn(&str) -> Answer, input: &str, benchmark: bool) -> (Answer
     if !benchmark {
         (answer, dt0, 1)
     } else {
-        let n = (Duration::from_secs(1).as_nanos() / dt0.as_nanos().max(10)).clamp(10, 10000);
+        let n = (Duration::from_secs(1).as_nanos() / dt0.as_nanos().max(10)).clamp(3, 10000);
         let mut timers: Vec<Duration> = vec![];
         for _ in 0..n {
             let t0 = Instant::now();
             black_box(f(black_box(input)));
             timers.push(t0.elapsed());
         }
-        let dt = timers.iter().sum::<Duration>() / timers.len() as u32;
+        timers.sort_unstable();
+        let dt = timers[timers.len() / 2];
         (answer, dt, n)
     }
-}
-
-fn get_num_solutions(year: u32) -> usize {
-    if year == 2024 {
-        return aoc::sol2024::ALL.len();
-    } else if year == 2025 {
-        return aoc::sol2025::ALL.len();
-    } else if year == 2026 {
-        return aoc::sol2026::ALL.len();
-    }
-    panic!("Invalid year {}", year);
-}
-
-fn get_solutions(year: u32, day: u32) -> Solutions {
-    if year == 2024 {
-        return *aoc::sol2024::ALL
-            .get(day.saturating_sub(1) as usize)
-            .unwrap_or_else(|| panic!("Invalid year-day {}-{}", year, day));
-    } else if year == 2025 {
-        return *aoc::sol2025::ALL
-            .get(day.saturating_sub(1) as usize)
-            .unwrap_or_else(|| panic!("Invalid year-day {}-{}", year, day));
-    } else if year == 2026 {
-        return *aoc::sol2026::ALL
-            .get(day.saturating_sub(1) as usize)
-            .unwrap_or_else(|| panic!("Invalid year-day {}-{}", year, day));
-    }
-    panic!("Invalid year {}", year);
 }
 
 fn main_run(args: &RunArgs) -> Result<Duration, Box<dyn std::error::Error>> {
@@ -117,13 +90,14 @@ fn main_run(args: &RunArgs) -> Result<Duration, Box<dyn std::error::Error>> {
 
 fn main_run_all(args: &RunAllArgs) -> Result<(), Box<dyn std::error::Error>> {
     let mut total_duration: Duration = Duration::default();
-    let year_start = args.year.unwrap_or(2024);
-    let year_end = args.year.unwrap_or(2025) + 1;
-    for year in year_start..year_end {
+    for &(year, solutions) in YEARS {
+        if args.year.is_some_and(|y| y != year) {
+            continue;
+        }
         println!("====================================================");
         println!("Running year {year}");
         println!("====================================================");
-        for day in 1..get_num_solutions(year) + 1 {
+        for day in 1..=solutions.len() {
             let args = RunArgs {
                 year,
                 day: day as u32,

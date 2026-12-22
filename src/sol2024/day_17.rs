@@ -236,4 +236,15 @@ mod tests {
         let result = part_b(TEST_INPUT_B);
         assert_eq!(result, Answer::Number(117440));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(
+            2024,
+            17,
+            Answer::String("3,6,7,0,5,7,3,1,4".into()),
+            Answer::Number(164278496489149),
+        );
+    }
 }

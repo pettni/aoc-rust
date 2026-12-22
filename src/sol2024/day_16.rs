@@ -220,4 +220,10 @@ mod tests {
         let result = part_b(TEST_INPUT_2);
         assert_eq!(result, Answer::Number(64));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(2024, 16, Answer::Number(143580), Answer::Number(645));
+    }
 }

@@ -135,4 +135,15 @@ mod tests {
         let result = part_b(TEST_INPUT);
         assert_eq!(result, Answer::String("edebcaac".into()));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(
+            2026,
+            8,
+            Answer::String("sjgdckfjgdpsdcsj".into()),
+            Answer::String("psgcdpskfjjscdps".into()),
+        );
+    }
 }

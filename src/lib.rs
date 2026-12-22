@@ -44,3 +44,29 @@ pub type Solutions = (fn(&str) -> Answer, fn(&str) -> Answer);
 pub fn get_default_data_path(year: u32, day: u32) -> PathBuf {
     PathBuf::from(format!("data_{}/{:02}.txt", year, day))
 }
+
+pub const YEARS: &[(u32, &[Solutions])] = &[
+    (2024, sol2024::ALL),
+    (2025, sol2025::ALL),
+    (2026, sol2026::ALL),
+];
+
+pub fn get_solutions(year: u32, day: u32) -> Solutions {
+    let year_sols = YEARS
+        .iter()
+        .find_map(|&(y, s)| (y == year).then_some(s))
+        .unwrap_or_else(|| panic!("Invalid year {}", year));
+    return *year_sols
+        .get(day as usize - 1)
+        .unwrap_or_else(|| panic!("Invalid year-day {}-{}", year, day));
+}
+
+#[cfg(test)]
+fn check_real_input(year: u32, day: u32, expected_a: Answer, expected_b: Answer) {
+    let path = get_default_data_path(year, day);
+    let input = std::fs::read_to_string(&path)
+        .unwrap_or_else(|err| panic!("Couldn't read {}: {err}", path.display()));
+    let (part_a, part_b) = get_solutions(year, day);
+    assert_eq!(part_a(&input), expected_a, "{year} day {day} part A");
+    assert_eq!(part_b(&input), expected_b, "{year} day {day} part B");
+}

@@ -264,4 +264,15 @@ mod tests {
             }
         ));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(
+            2025,
+            9,
+            Answer::Number(4773451098),
+            Answer::Number(1429075575),
+        );
+    }
 }

@@ -55,4 +55,10 @@ mod tests {
         assert_eq!(part_b("groovyyoyo"), Answer::Number(55));
         assert_eq!(part_b("roygbvroygbvroygbv"), Answer::Number(103));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(2026, 2, Answer::Number(3625), Answer::Number(6007));
+    }
 }

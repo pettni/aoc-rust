@@ -134,4 +134,15 @@ mod tests {
         let result = part_b(TEST_INPUT);
         assert_eq!(result, Answer::String("co,de,ka,ta".into()));
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(
+            2024,
+            23,
+            Answer::Number(1227),
+            Answer::String("cl,df,ft,ir,iy,ny,qp,rb,sh,sl,sw,wm,wy".into()),
+        );
+    }
 }

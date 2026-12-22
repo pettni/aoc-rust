@@ -242,4 +242,15 @@ mod tests {
         let result = solve_part_b(TEST_INPUT_B, "and", 2);
         assert_eq!(result, Answer::Unimplemented);
     }
+
+    #[test]
+    #[ignore]
+    fn test_real_input() {
+        crate::check_real_input(
+            2024,
+            24,
+            Answer::Number(69201640933606),
+            Answer::Unimplemented,
+        );
+    }
 }
