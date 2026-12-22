@@ -29,7 +29,6 @@ cargo test -- --ignored
 |Year | Problem | Description |
 |----:|:--------|-------------|
 |2024 | 24b     | Logic gates graph analysis problem |
-|2025 | 12      | Exhaustive tetris |
 
 
 ## Suboptimal solutions
