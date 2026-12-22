@@ -14,16 +14,16 @@ pub mod day_11;
 pub mod day_12;
 
 pub const ALL: &[Solutions] = &[
-    (day_01::part_a, day_01::part_b),
-    (day_02::part_a, day_02::part_b),
-    (day_03::part_a, day_03::part_b),
-    (day_04::part_a, day_04::part_b),
-    (day_05::part_a, day_05::part_b),
-    (day_06::part_a, day_06::part_b),
-    (day_07::part_a, day_07::part_b),
-    (day_08::part_a, day_08::part_b),
-    (day_09::part_a, day_09::part_b),
-    (day_10::part_a, day_10::part_b),
-    (day_11::part_a, day_11::part_b),
-    (day_12::part_a, day_12::part_b),
+    register_day!(day_01),
+    register_day!(day_02),
+    register_day!(day_03),
+    register_day!(day_04),
+    register_day!(day_05),
+    register_day!(day_06),
+    register_day!(day_07),
+    register_day!(day_08),
+    register_day!(day_09),
+    register_day!(day_10),
+    register_day!(day_11),
+    register_day!(day_12),
 ];

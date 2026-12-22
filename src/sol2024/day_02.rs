@@ -3,8 +3,11 @@ use std::ops::RangeBounds;
 use crate::parsing::parse_rows_of_ints;
 use crate::Answer;
 
-pub fn part_a(input: &str) -> Answer {
-    let (_, data) = parse_rows_of_ints(input).unwrap();
+pub fn parse(input: &str) -> Vec<Vec<i64>> {
+    parse_rows_of_ints(input).unwrap().1
+}
+
+pub fn part_a(data: &[Vec<i64>]) -> Answer {
     let num_valid_rows = data.iter().filter(is_row_valid).count();
     Answer::Number(num_valid_rows as i64)
 }
@@ -23,8 +26,7 @@ fn is_row_valid(row: &&Vec<i64>) -> bool {
     ndec == (row.len() - 1) as i64 || ninc == (row.len() - 1) as i64
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (_, data) = parse_rows_of_ints(input).unwrap();
+pub fn part_b(data: &[Vec<i64>]) -> Answer {
     let r0 = -3..=-1;
     let r1 = 1..=3;
     let num_valid_rows = data
@@ -80,13 +82,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(2));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(4));
     }
 

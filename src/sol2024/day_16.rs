@@ -13,21 +13,22 @@ struct State {
 
 type CostMap = Map<[Option<i64>; 4]>;
 
-pub fn part_a(input: &str) -> Answer {
+pub fn parse(input: &str) -> (Vec2i, Vec2i, Map<char>) {
     let map = Map::<char>::from_lines(input.trim().lines(), &|c| c);
     let start = map.iter().find(|(_, v)| **v == 'S').unwrap().0;
     let end = map.iter().find(|(_, v)| **v == 'E').unwrap().0;
-    let cost_map = solve_forward((start, Dir::E), end, &map);
-    let optimal_cost = cost_map[&end].iter().flatten().max().unwrap();
+    (start, end, map)
+}
+
+pub fn part_a((start, end, map): &(Vec2i, Vec2i, Map<char>)) -> Answer {
+    let cost_map = solve_forward((*start, Dir::E), *end, map);
+    let optimal_cost = cost_map[end].iter().flatten().max().unwrap();
     Answer::Number(*optimal_cost)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let map = Map::<char>::from_lines(input.trim().lines(), &|c| c);
-    let start = map.iter().find(|(_, v)| **v == 'S').unwrap().0;
-    let end = map.iter().find(|(_, v)| **v == 'E').unwrap().0;
-    let cost_map = solve_forward((start, Dir::E), end, &map);
-    let result = solve_reverse(&cost_map, end);
+pub fn part_b((start, end, map): &(Vec2i, Vec2i, Map<char>)) -> Answer {
+    let cost_map = solve_forward((*start, Dir::E), *end, map);
+    let result = solve_reverse(&cost_map, *end);
     Answer::Number(result)
 }
 
@@ -199,25 +200,25 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(7036));
     }
 
     #[test]
     fn test_part_a_2() {
-        let result = part_a(TEST_INPUT_2);
+        let result = part_a(&parse(TEST_INPUT_2));
         assert_eq!(result, Answer::Number(11048));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(45));
     }
 
     #[test]
     fn test_part_b_2() {
-        let result = part_b(TEST_INPUT_2);
+        let result = part_b(&parse(TEST_INPUT_2));
         assert_eq!(result, Answer::Number(64));
     }
 

@@ -1,13 +1,13 @@
 use crate::Answer;
 
 #[derive(Debug, PartialEq, Copy, Clone)]
-enum SlotKind {
+pub enum SlotKind {
     File { id: u32 },
     Free,
 }
 
 #[derive(Debug, PartialEq, Copy, Clone)]
-struct Slot {
+pub struct Slot {
     pub pos: usize,
     pub len: usize,
     pub kind: SlotKind,
@@ -29,7 +29,7 @@ impl Slot {
     }
 }
 
-fn parse_input(input: &str) -> Vec<Slot> {
+pub fn parse(input: &str) -> Vec<Slot> {
     let mut file_id = 0;
     let mut is_file = true;
     let mut data: Vec<Slot> = Vec::with_capacity(input.len());
@@ -58,8 +58,8 @@ fn parse_input(input: &str) -> Vec<Slot> {
     data
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let mut input = parse_input(input);
+pub fn part_a(input: &[Slot]) -> Answer {
+    let mut input = input.to_vec();
 
     let mut left = 0;
     let mut rght = input.len() - 1;
@@ -148,9 +148,8 @@ impl FreeSpaceHolder {
     }
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let input = parse_input(input);
-    let mut fsp = FreeSpaceHolder::new(&input);
+pub fn part_b(input: &[Slot]) -> Answer {
+    let mut fsp = FreeSpaceHolder::new(input);
 
     let mut ret: usize = 0;
     for rght in (0..input.len()).rev() {
@@ -175,13 +174,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(1928));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(2858));
     }
 

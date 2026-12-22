@@ -1,5 +1,3 @@
-use itertools::Itertools;
-
 use crate::Answer;
 
 fn solve(problem: &str) -> Option<String> {
@@ -23,10 +21,14 @@ fn solve(problem: &str) -> Option<String> {
     (1..problem.len() + 1).map(|i| solve_i(i)).flatten().next()
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn parse(input: &str) -> Vec<&str> {
+    input.trim().lines().collect()
+}
+
+pub fn part_a(input: &[&str]) -> Answer {
     let answer: usize = input
-        .trim()
-        .lines()
+        .iter()
+        .copied()
         .map(&solve)
         .flatten()
         .map(|x| x.len())
@@ -34,8 +36,8 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(answer as i64)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let long_input = input.trim().lines().join("");
+pub fn part_b(input: &[&str]) -> Answer {
+    let long_input = input.join("");
     let answer = solve(&long_input);
     Answer::Number(answer.unwrap().len() as i64)
 }
@@ -73,13 +75,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT1);
+        let result = part_a(&parse(TEST_INPUT1));
         assert_eq!(result, Answer::Number(16));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT2);
+        let result = part_b(&parse(TEST_INPUT2));
         assert_eq!(result, Answer::Number(16));
     }
 

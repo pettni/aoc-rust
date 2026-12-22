@@ -38,35 +38,30 @@ fn n_peaks_from_trailhead<const PARTB: bool>(trail_head: Vec2i, map: &Map<u32>) 
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let map = Map::from_iterators(
+pub fn parse(input: &str) -> Map<u32> {
+    Map::from_iterators(
         input
             .trim()
             .lines()
             .map(|l| l.chars().map(|c| c as u32 - '0' as u32)),
-    );
+    )
+}
 
+pub fn part_a(map: &Map<u32>) -> Answer {
     let ret = map
         .iter()
         .filter(|(_, v)| **v == 0)
-        .map(|(t, _)| n_peaks_from_trailhead::<false>(t, &map))
+        .map(|(t, _)| n_peaks_from_trailhead::<false>(t, map))
         .sum();
 
     Answer::Number(ret)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let map = Map::from_iterators(
-        input
-            .trim()
-            .lines()
-            .map(|l| l.chars().map(|c| c as u32 - '0' as u32)),
-    );
-
+pub fn part_b(map: &Map<u32>) -> Answer {
     let ret = map
         .iter()
         .filter(|(_, v)| **v == 0)
-        .map(|(t, _)| n_peaks_from_trailhead::<true>(t, &map))
+        .map(|(t, _)| n_peaks_from_trailhead::<true>(t, map))
         .sum();
 
     Answer::Number(ret)
@@ -86,7 +81,7 @@ mod tests {
 
     #[test]
     fn test_part_a_small() {
-        let result = part_a(TEST_INPUT_SMALL);
+        let result = part_a(&parse(TEST_INPUT_SMALL));
         assert_eq!(result, Answer::Number(1));
     }
 
@@ -102,7 +97,7 @@ mod tests {
 
     #[test]
     fn test_part_a_med() {
-        let result = part_a(TEST_INPUT_MED);
+        let result = part_a(&parse(TEST_INPUT_MED));
         assert_eq!(result, Answer::Number(3));
     }
 
@@ -118,7 +113,7 @@ mod tests {
 
     #[test]
     fn test_part_a_med2() {
-        let result = part_a(TEST_INPUT_MED2);
+        let result = part_a(&parse(TEST_INPUT_MED2));
         assert_eq!(result, Answer::Number(4));
     }
 
@@ -135,13 +130,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(36));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(81));
     }
 

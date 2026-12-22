@@ -7,13 +7,13 @@ use crate::vector::Vec2i;
 use crate::Answer;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-enum BoxSide {
+pub enum BoxSide {
     L, // left
     R, // rght
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-enum Tile {
+pub enum Tile {
     Wall,
     Box(BoxSide),
     Free,
@@ -47,47 +47,33 @@ impl Tile {
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
-    solve::<true>(input)
+type Warehouse = (Map<Tile>, Vec2i, Vec<Dir>);
+
+pub fn parse(input: &str) -> Warehouse {
+    let (map_str, move_str) = input.trim().split_once("\n\n").unwrap();
+    let map = Map::from_lines(map_str.lines(), &Tile::from_char);
+    let moves = move_str.chars().filter_map(Dir::from_char).collect();
+    let (robot, _) = map.iter().find(|(_, v)| **v == Tile::Robot).unwrap();
+    (map, robot, moves)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    solve::<false>(input)
+pub fn part_a((map, robot, moves): &Warehouse) -> Answer {
+    solve::<true>(map.clone(), *robot, moves)
 }
 
-fn parse_input<const PARTA: bool>(input: &str) -> (Map<Tile>, Vec2i, Vec<Dir>) {
-    let mut splits = input.trim().split("\n\n");
-    let map_str = splits.next().unwrap();
-    let move_str = splits.next().unwrap();
-
-    let map = if PARTA {
-        Map::from_lines(map_str.lines(), &Tile::from_char)
-    } else {
-        let iters = map_str.lines().map(|l| {
-            l.chars()
-                .flat_map(|c| match c {
-                    '.' => ['.', '.'],
-                    '#' => ['#', '#'],
-                    'O' => ['[', ']'],
-                    '@' => ['@', '.'],
-                    _ => unreachable!(),
-                })
-                .map(Tile::from_char)
-        });
-        Map::from_iterators(iters)
-    };
-    let moves = move_str
-        .chars()
-        .filter_map(Dir::from_char)
-        .collect::<Vec<_>>();
-
-    let (robot_tile, _) = map.iter().find(|(_, v)| **v == Tile::Robot).unwrap();
-
-    (map, robot_tile, moves)
+pub fn part_b((map, robot, moves): &Warehouse) -> Answer {
+    let wide = Map::from_iterators((0..map.h).map(|row| {
+        map[row].iter().flat_map(|tile| match tile {
+            Tile::Wall => [Tile::Wall; 2],
+            Tile::Free => [Tile::Free; 2],
+            Tile::Box(_) => [Tile::Box(BoxSide::L), Tile::Box(BoxSide::R)],
+            Tile::Robot => [Tile::Robot, Tile::Free],
+        })
+    }));
+    solve::<false>(wide, Vec2i::new(2 * robot.x(), robot.y()), moves)
 }
 
-fn solve<const PARTA: bool>(input: &str) -> Answer {
-    let (mut map, mut state, moves) = parse_input::<PARTA>(input);
+fn solve<const PARTA: bool>(mut map: Map<Tile>, mut state: Vec2i, moves: &[Dir]) -> Answer {
     moves.iter().for_each(|m| {
         step::<PARTA>(&mut state, &mut map, *m);
     });
@@ -249,14 +235,21 @@ mod tests {
     "};
 
     #[test]
+    fn test_shared_warehouse() {
+        let warehouse = parse("######\n#@O..#\n######\n\n>>");
+        assert_eq!(part_a(&warehouse), Answer::Number(104));
+        assert_eq!(part_b(&warehouse), Answer::Number(105));
+    }
+
+    #[test]
     fn test_part_a_s() {
-        let result = part_a(TEST_INPUT_S1);
+        let result = part_a(&parse(TEST_INPUT_S1));
         assert_eq!(result, Answer::Number(2028));
     }
 
     #[test]
     fn test_part_b_s() {
-        let result = part_b(TEST_INPUT_S2);
+        let result = part_b(&parse(TEST_INPUT_S2));
         assert_eq!(result, Answer::Number(618));
     }
 
@@ -286,13 +279,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(10092));
     }
 
     // #[test]
     // fn test_part_b() {
-    //     let result = part_b(TEST_INPUT);
+    //     let result = part_b(&parse(TEST_INPUT));
     //     assert_eq!(result, Answer::Number(9021));
     // }
 

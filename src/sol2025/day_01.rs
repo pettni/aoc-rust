@@ -20,7 +20,7 @@ impl Dir {
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-struct Step {
+pub struct Step {
     dir: Dir,
     len: u64,
 }
@@ -45,21 +45,22 @@ impl Step {
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn parse(input: &str) -> Vec<Step> {
+    input.lines().map(Step::from_str).collect()
+}
+
+pub fn part_a(steps: &[Step]) -> Answer {
     let folder = |(zero_cnt, pos): (i64, i64), step: Step| -> (i64, i64) {
         let new_pos = step.step(pos).rem_euclid(MODULO as i64);
         let hit_zero = new_pos == 0;
         (zero_cnt + hit_zero as i64, new_pos)
     };
 
-    let (answer, _) = input
-        .lines()
-        .map(Step::from_str)
-        .fold((0, START_POS), folder);
+    let (answer, _) = steps.iter().copied().fold((0, START_POS), folder);
     Answer::Number(answer)
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(steps: &[Step]) -> Answer {
     let folder = |(zero_cnt, pos): (i64, i64), step: Step| -> (i64, i64) {
         let new_pos = step.step(pos);
         let pass_zero = pos > 0 && (new_pos <= 0 || new_pos >= MODULO as i64);
@@ -69,10 +70,7 @@ pub fn part_b(input: &str) -> Answer {
         )
     };
 
-    let (answer, _) = input
-        .lines()
-        .map(Step::from_str)
-        .fold((0, START_POS), folder);
+    let (answer, _) = steps.iter().copied().fold((0, START_POS), folder);
     Answer::Number(answer)
 }
 
@@ -96,13 +94,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(3));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(6));
     }
 

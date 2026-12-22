@@ -1,35 +1,21 @@
 use crate::Answer;
 use crate::hash::FxCounter;
 
-pub fn part_a(input: &str) -> Answer {
-    let res = input
+pub fn parse(input: &str) -> Vec<(i64, usize)> {
+    input
         .trim()
         .split("\n")
         .map(|x| str::parse::<i64>(x).unwrap())
         .collect::<FxCounter<i64>>()
         .counts()
-        .iter()
-        .take(3)
-        .map(|(k, _)| k)
-        .product();
-
-    Answer::Number(res)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let res = input
-        .trim()
-        .split("\n")
-        .map(|x| str::parse::<i64>(x).unwrap())
-        .collect::<FxCounter<i64>>()
-        .counts()
-        .iter()
-        .rev()
-        .take(3)
-        .map(|(k, _)| k)
-        .product();
+pub fn part_a(counts: &[(i64, usize)]) -> Answer {
+    Answer::Number(counts.iter().take(3).map(|(k, _)| k).product())
+}
 
-    Answer::Number(res)
+pub fn part_b(counts: &[(i64, usize)]) -> Answer {
+    Answer::Number(counts.iter().rev().take(3).map(|(k, _)| k).product())
 }
 
 #[cfg(test)]
@@ -63,13 +49,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(186276));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(193050));
     }
 

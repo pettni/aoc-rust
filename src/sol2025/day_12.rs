@@ -14,13 +14,13 @@ use nom::{
 };
 
 #[derive(Debug)]
-struct Region {
+pub struct Region {
     h: usize,
     w: usize,
     pieces: Vec<i64>,
 }
 
-fn parse(input: &str) -> IResult<&str, (Vec<Map<char>>, Vec<Region>)> {
+fn parse_input(input: &str) -> IResult<&str, (Vec<Map<char>>, Vec<Region>)> {
     let piece = preceded((parse_integer::<usize>, tag(":"), line_ending), |x| {
         parse_matrix(x, &|y| Ok(y))
     })
@@ -43,9 +43,11 @@ fn parse(input: &str) -> IResult<&str, (Vec<Map<char>>, Vec<Region>)> {
     .parse(input)
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (_, (pieces, regions)) = parse(input.trim()).unwrap();
+pub fn parse(input: &str) -> (Vec<Map<char>>, Vec<Region>) {
+    parse_input(input.trim()).unwrap().1
+}
 
+pub fn part_a((pieces, regions): &(Vec<Map<char>>, Vec<Region>)) -> Answer {
     let piece_sizes = pieces
         .iter()
         .map(|p| p.iter_values().filter(|x| **x == '#').count())
@@ -67,7 +69,7 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(ret)
 }
 
-pub fn part_b(_: &str) -> Answer {
+pub fn part_b(_: &(Vec<Map<char>>, Vec<Region>)) -> Answer {
     Answer::default()
 }
 
@@ -114,13 +116,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(2));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Unimplemented);
     }
 

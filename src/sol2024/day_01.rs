@@ -2,9 +2,11 @@ use crate::hash::{FxHashMap, FxHashMapBuilder};
 use crate::parsing::parse_rows_of_ints;
 use crate::Answer;
 
-pub fn part_a(input: &str) -> Answer {
-    let (_, data) = parse_rows_of_ints(input).unwrap();
+pub fn parse(input: &str) -> Vec<Vec<i64>> {
+    parse_rows_of_ints(input).unwrap().1
+}
 
+pub fn part_a(data: &[Vec<i64>]) -> Answer {
     let mut col1: Vec<i64> = data.iter().map(|v| v[0]).collect();
     let mut col2: Vec<i64> = data.iter().map(|v| v[1]).collect();
     col1.sort();
@@ -15,9 +17,7 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(answer)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (_, data) = parse_rows_of_ints(input).unwrap();
-
+pub fn part_b(data: &[Vec<i64>]) -> Answer {
     let mut counter: FxHashMap<i64, i64> = FxHashMap::with_capacity(1_000);
     for x in data.iter().map(|v| v[1]) {
         let val = counter.entry(x).or_insert(0);
@@ -50,13 +50,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(11));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(31));
     }
 

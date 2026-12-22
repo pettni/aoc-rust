@@ -6,7 +6,7 @@ fn ival_from_str(data: &str) -> Ival {
     Ival::new(spl.next().unwrap(), spl.next().unwrap())
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn parse(input: &str) -> (Vec<Ival>, Vec<i64>) {
     let mut spl = input.trim().split("\n\n");
     let ranges = spl
         .next()
@@ -14,26 +14,27 @@ pub fn part_a(input: &str) -> Answer {
         .lines()
         .map(ival_from_str)
         .collect::<Vec<_>>();
-    let num_fresh = spl
+    let ids = spl
         .next()
         .unwrap()
         .lines()
         .map(|x| x.parse::<i64>().unwrap())
+        .collect();
+    (ranges, ids)
+}
+
+pub fn part_a((ranges, ids): &(Vec<Ival>, Vec<i64>)) -> Answer {
+    let num_fresh = ids
+        .iter()
+        .copied()
         .filter(|x| ranges.iter().any(|r| r.contains(*x)))
         .count();
 
     Answer::Number(num_fresh as i64)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let mut spl = input.trim().split("\n\n");
-    let mut ranges = spl
-        .next()
-        .unwrap()
-        .lines()
-        .map(ival_from_str)
-        .collect::<Vec<_>>();
-
+pub fn part_b((ranges, _): &(Vec<Ival>, Vec<i64>)) -> Answer {
+    let mut ranges = ranges.clone();
     ranges.sort();
 
     let fold_init: (i64, Ival) = (0, Ival { lo: 0, hi: -1 });
@@ -66,13 +67,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(3));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(14));
     }
 

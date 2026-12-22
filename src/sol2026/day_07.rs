@@ -14,7 +14,7 @@ use nom::{
 };
 
 #[derive(Debug, Clone, PartialEq, PartialOrd)]
-enum Location {
+pub enum Location {
     // p = d
     At(Vec2i),
     // p = q + d
@@ -23,7 +23,7 @@ enum Location {
     Between(String, String),
 }
 
-fn parse(input: &str) -> IResult<&str, Vec<(&str, Location)>> {
+fn locations(input: &str) -> IResult<&str, Vec<(&str, Location)>> {
     let signed = |input| {
         pair(one_of("+-"), parse_integer::<i64>)
             .map(|(sign, n)| if sign == '-' { -n } else { n })
@@ -57,9 +57,11 @@ fn parse(input: &str) -> IResult<&str, Vec<(&str, Location)>> {
     separated_list1(newline, preceded(space0, line)).parse(input)
 }
 
-fn solve(target: &str, input: &str) -> Answer {
-    let (_, locations) = parse(input.trim()).unwrap();
+pub fn parse(input: &str) -> Vec<(&str, Location)> {
+    locations(input.trim()).unwrap().1
+}
 
+fn solve(target: &str, locations: &[(&str, Location)]) -> Answer {
     let mut n_to_idx = FxHashMap::<&str, usize>::new();
     let mut index = |n| -> usize {
         let size = n_to_idx.len();
@@ -96,11 +98,11 @@ fn solve(target: &str, input: &str) -> Answer {
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &[(&str, Location)]) -> Answer {
     solve("SHOVEL", input)
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &[(&str, Location)]) -> Answer {
     solve("X", input)
 }
 
@@ -125,13 +127,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::NumberPair(10185, 13797));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::NumberPair(11031, 13619));
     }
 

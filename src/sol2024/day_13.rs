@@ -2,7 +2,7 @@ use crate::math::diophantine;
 use crate::{vector::Vec2i, Answer};
 
 #[derive(Debug, PartialEq)]
-struct Problem {
+pub struct Problem {
     button_a: Vec2i,
     button_b: Vec2i,
     price: Vec2i,
@@ -27,13 +27,12 @@ fn parse_problem(input: &str) -> Problem {
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let result = input
-        .trim()
-        .split("\n\n")
-        .map(parse_problem)
-        .flat_map(|p| solve_problem(&p))
-        .sum::<i64>();
+pub fn parse(input: &str) -> Vec<Problem> {
+    input.trim().split("\n\n").map(parse_problem).collect()
+}
+
+pub fn part_a(input: &[Problem]) -> Answer {
+    let result = input.iter().flat_map(solve_problem).sum::<i64>();
     Answer::Number(result)
 }
 
@@ -80,11 +79,9 @@ fn solve_problem(problem: &Problem) -> Option<i64> {
     }
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &[Problem]) -> Answer {
     let result = input
-        .trim()
-        .split("\n\n")
-        .map(parse_problem)
+        .iter()
         .map(|p| Problem {
             button_a: p.button_a,
             button_b: p.button_b,
@@ -120,7 +117,7 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(480));
     }
 

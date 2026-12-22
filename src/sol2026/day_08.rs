@@ -2,17 +2,18 @@ use crate::Answer;
 use crate::parsing::parse_integer;
 use nom::character::complete::newline;
 use nom::{
-    IResult, Parser,
+    Parser,
     bytes::complete::tag,
     character::complete::alpha1,
     sequence::{delimited, preceded},
 };
 
-fn parse(input: &str) -> IResult<&str, (&str, usize, usize)> {
+pub fn parse(input: &str) -> (&str, usize, usize) {
     let seed = delimited(tag("Seed: "), alpha1, newline);
     let start = delimited(tag("Password start: "), parse_integer::<usize>, newline);
     let length = preceded(tag("Password length: "), parse_integer::<usize>);
-    (seed, start, length).parse(input)
+    let result = (seed, start, length).parse(input);
+    result.unwrap().1
 }
 
 #[inline]
@@ -53,16 +54,14 @@ fn find_char(seed: &str, mut p: usize) -> char {
     seed.chars().skip(p).next().unwrap()
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (_, (seed, start, length)) = parse(input).unwrap();
+pub fn part_a(&(seed, start, length): &(&str, usize, usize)) -> Answer {
     let password = (start - 1..start - 1 + length)
         .map(|p| find_char(seed, p))
         .collect::<String>();
     Answer::String(password.into())
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (_, (seed, start, length)) = parse(input).unwrap();
+pub fn part_b(&(seed, start, length): &(&str, usize, usize)) -> Answer {
     let start = start + 100000000000000;
     let password = (start - 1..start - 1 + length)
         .map(|p| find_char(seed, p))
@@ -126,13 +125,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::String("dceacbed".into()));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::String("edebcaac".into()));
     }
 

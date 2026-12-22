@@ -9,12 +9,15 @@ fn count_cols(map: &Map<char>) -> Vec<u32> {
     ret
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let all = input
+pub fn parse(input: &str) -> Vec<Map<char>> {
+    input
         .trim()
         .split("\n\n")
         .map(|data| Map::<char>::from_lines(data.lines(), &|c| c))
-        .collect::<Vec<_>>();
+        .collect()
+}
+
+pub fn part_a(all: &[Map<char>]) -> Answer {
     let lock_cols = all
         .iter()
         .filter(|m| m[(0, 0)] == '#')
@@ -38,8 +41,7 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(ret)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let _ = input;
+pub fn part_b(_: &[Map<char>]) -> Answer {
     Answer::default()
 }
 
@@ -92,13 +94,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(3));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Unimplemented);
     }
 

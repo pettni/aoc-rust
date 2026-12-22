@@ -16,7 +16,7 @@ enum Tile {
 }
 
 #[derive(Debug, Clone)]
-struct Problem {
+pub struct Problem {
     map: Map<Tile>,
     robots: Vec<Vec2i>,
     goals: Vec<Vec2i>,
@@ -65,11 +65,13 @@ fn solve_bfs(map: &Map<Tile>, starts: &[Vec2i]) -> Map<i64> {
     ret
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let sol = input
-        .trim()
-        .split("\n\n")
-        .map(|x| parse_problem(x))
+pub fn parse(input: &str) -> Vec<Problem> {
+    input.trim().split("\n\n").map(parse_problem).collect()
+}
+
+pub fn part_a(problems: &[Problem]) -> Answer {
+    let sol = problems
+        .iter()
         .map(|problem| {
             let costmap = solve_bfs(&problem.map, &problem.goals);
             (0..problem.robots.len())
@@ -128,15 +130,8 @@ fn solve_robots(problem: &Problem) -> i64 {
     unreachable!();
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let sol = input
-        .trim()
-        .split("\n\n")
-        .map(|x| {
-            let problem = parse_problem(x);
-            solve_robots(&problem)
-        })
-        .product::<i64>();
+pub fn part_b(problems: &[Problem]) -> Answer {
+    let sol = problems.iter().map(solve_robots).product::<i64>();
 
     Answer::Number(sol)
 }
@@ -176,13 +171,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(48384));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(21 * 16 * 34));
     }
 

@@ -1,9 +1,11 @@
 use crate::Answer;
 use crate::map2d::Map;
 
-pub fn part_a(input: &str) -> Answer {
-    let map = Map::from_lines(input.trim().lines(), &|x| x == '#');
+pub fn parse(input: &str) -> Map<bool> {
+    Map::from_lines(input.trim().lines(), &|x| x == '#')
+}
 
+pub fn part_a(map: &Map<bool>) -> Answer {
     let mut res = 0;
     for row in 0..map.h {
         for col in 0..map.w {
@@ -21,9 +23,7 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(res)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let map = Map::from_lines(input.trim().lines(), &|x| x == '#');
-
+pub fn part_b(map: &Map<bool>) -> Answer {
     let mut res = 0;
     for row in 0..map.h {
         for col in 0..map.w {
@@ -91,10 +91,10 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        assert_eq!(part_a(TEST_INPUT1), Answer::Number(1));
-        assert_eq!(part_a(TEST_INPUT2), Answer::Number(2));
-        assert_eq!(part_a(TEST_INPUT3), Answer::Number(5));
-        assert_eq!(part_a(TEST_INPUT4), Answer::Number(30));
+        assert_eq!(part_a(&parse(TEST_INPUT1)), Answer::Number(1));
+        assert_eq!(part_a(&parse(TEST_INPUT2)), Answer::Number(2));
+        assert_eq!(part_a(&parse(TEST_INPUT3)), Answer::Number(5));
+        assert_eq!(part_a(&parse(TEST_INPUT4)), Answer::Number(30));
     }
 
     const TEST_INPUT5: &str = indoc! {"
@@ -147,11 +147,11 @@ mod tests {
 
     #[test]
     fn test_part_b() {
-        assert_eq!(part_b(TEST_INPUT5), Answer::Number(1));
-        assert_eq!(part_b(TEST_INPUT6), Answer::Number(6));
-        assert_eq!(part_b(TEST_INPUT7), Answer::Number(6));
-        assert_eq!(part_b(TEST_INPUT8), Answer::Number(5));
-        assert_eq!(part_b(TEST_INPUT9), Answer::Number(196));
+        assert_eq!(part_b(&parse(TEST_INPUT5)), Answer::Number(1));
+        assert_eq!(part_b(&parse(TEST_INPUT6)), Answer::Number(6));
+        assert_eq!(part_b(&parse(TEST_INPUT7)), Answer::Number(6));
+        assert_eq!(part_b(&parse(TEST_INPUT8)), Answer::Number(5));
+        assert_eq!(part_b(&parse(TEST_INPUT9)), Answer::Number(196));
     }
 
     #[test]

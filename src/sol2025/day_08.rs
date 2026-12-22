@@ -7,21 +7,18 @@ use crate::Answer;
 
 type HeapEl = (usize, usize, i64);
 
-fn common(
-    input: &str,
-) -> (
-    Vec<Vec3i>,
-    MinHeap<HeapEl, impl Fn(&HeapEl, &HeapEl) -> Ordering>,
-) {
-    let vs = input
+pub fn parse(input: &str) -> Vec<Vec3i> {
+    input
         .lines()
         .map(|line| {
             line.split(',')
                 .map(|x| x.parse::<i64>().unwrap())
                 .collect::<Vec3i>()
         })
-        .collect::<Vec<_>>();
+        .collect()
+}
 
+fn distances(vs: &[Vec3i]) -> MinHeap<HeapEl, impl Fn(&HeapEl, &HeapEl) -> Ordering> {
     let n = vs.len();
 
     let mut ds =
@@ -32,11 +29,11 @@ fn common(
         }
     }
 
-    (vs, ds)
+    ds
 }
 
-fn solve_part_a(input: &str, num_connections: usize) -> Answer {
-    let (vs, mut ds) = common(input);
+fn solve_part_a(vs: &[Vec3i], num_connections: usize) -> Answer {
+    let mut ds = distances(vs);
     let n = vs.len();
 
     let mut dsa = Dsa::new(n);
@@ -54,12 +51,12 @@ fn solve_part_a(input: &str, num_connections: usize) -> Answer {
     Answer::Number(result as i64)
 }
 
-pub fn part_a(input: &str) -> Answer {
-    solve_part_a(input, 1000)
+pub fn part_a(vs: &[Vec3i]) -> Answer {
+    solve_part_a(vs, 1000)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (vs, mut ds) = common(input);
+pub fn part_b(vs: &[Vec3i]) -> Answer {
+    let mut ds = distances(vs);
     let n = vs.len();
 
     let mut dsa = Dsa::new(n);
@@ -105,13 +102,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = solve_part_a(TEST_INPUT, 10);
+        let result = solve_part_a(&parse(TEST_INPUT), 10);
         assert_eq!(result, Answer::Number(40));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(25272));
     }
 

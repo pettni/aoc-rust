@@ -13,7 +13,7 @@ fn repeat_number(x: u64, k: u32) -> u64 {
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-struct Range {
+pub struct Range {
     from: u64,
     to: u64,
 }
@@ -34,7 +34,7 @@ impl Range {
         }
     }
 
-    pub fn iter(self, k: u32) -> InvalidNumberIterator {
+    fn iter(self, k: u32) -> InvalidNumberIterator {
         let num_digits = number_length(self.from) as u32;
         let mut rep_number = self.from / 10u64.pow((k - 1) * num_digits.div_ceil(k));
         loop {
@@ -65,22 +65,17 @@ impl Iterator for InvalidNumberIterator {
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
-    Answer::Number(
-        input
-            .trim()
-            .split(",")
-            .map(Range::from_str)
-            .flat_map(|range: Range| range.iter(2))
-            .sum::<u64>() as i64,
-    )
+pub fn parse(input: &str) -> Vec<Range> {
+    input.trim().split(",").map(Range::from_str).collect()
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let unique_numbers = input
-        .trim()
-        .split(",")
-        .map(Range::from_str)
+pub fn part_a(ranges: &[Range]) -> Answer {
+    Answer::Number(ranges.iter().flat_map(|range| range.iter(2)).sum::<u64>() as i64)
+}
+
+pub fn part_b(ranges: &[Range]) -> Answer {
+    let unique_numbers = ranges
+        .iter()
         .flat_map(|range| {
             let k_to = number_length(range.to) as u32;
             (2..k_to + 1).flat_map(move |k| range.iter(k))
@@ -101,13 +96,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(1227775554));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(4174379265));
     }
 

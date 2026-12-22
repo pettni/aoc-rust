@@ -6,14 +6,14 @@ use rayon::prelude::*;
 use std::collections::VecDeque;
 
 #[derive(Debug, PartialEq)]
-enum Tile {
+pub enum Tile {
     Free,
     Blocked,
     Start,
     End,
 }
 
-fn parse(input: &str) -> (Vec2i, Vec2i, Map<Tile>) {
+pub fn parse(input: &str) -> (Vec2i, Vec2i, Map<Tile>) {
     let map = Map::<Tile>::from_lines(input.trim().lines(), &|c| match c {
         '.' => Tile::Free,
         '#' => Tile::Blocked,
@@ -53,12 +53,15 @@ fn bfs(start: Vec2i, end_tile: Tile, map: &Map<Tile>) -> Map<u32> {
     costmap
 }
 
-fn solve<const PAR: bool>(input: &str, cheat_duration: i32, cheat_count_limit: u32) -> Answer {
-    let (start, end, map) = parse(input);
-    let costmap_fwd = bfs(start, Tile::End, &map);
-    let costmap_rev = bfs(end, Tile::Start, &map);
+fn solve<const PAR: bool>(
+    (start, end, map): &(Vec2i, Vec2i, Map<Tile>),
+    cheat_duration: i32,
+    cheat_count_limit: u32,
+) -> Answer {
+    let costmap_fwd = bfs(*start, Tile::End, map);
+    let costmap_rev = bfs(*end, Tile::Start, map);
 
-    let nominal_cost = costmap_fwd[&end];
+    let nominal_cost = costmap_fwd[end];
 
     let calc_cost_saving = |fwd_cost: u32, p: &Vec2i, (dx, dy): (i32, i32)| -> Option<u32> {
         let p_skip = *p + Vec2i::new(dx as i64, dy as i64);
@@ -95,11 +98,11 @@ fn solve<const PAR: bool>(input: &str, cheat_duration: i32, cheat_count_limit: u
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &(Vec2i, Vec2i, Map<Tile>)) -> Answer {
     solve::<false>(input, 2, 100)
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &(Vec2i, Vec2i, Map<Tile>)) -> Answer {
     solve::<true>(input, 20, 100)
 }
 
@@ -128,31 +131,31 @@ mod tests {
 
     #[test]
     fn test_part_a_lim0() {
-        let result = solve::<false>(TEST_INPUT, 2, 1);
+        let result = solve::<false>(&parse(TEST_INPUT), 2, 1);
         assert_eq!(result, Answer::Number(44));
     }
 
     #[test]
     fn test_part_a_lim1() {
-        let result = solve::<false>(TEST_INPUT, 2, 10);
+        let result = solve::<false>(&parse(TEST_INPUT), 2, 10);
         assert_eq!(result, Answer::Number(10));
     }
 
     #[test]
     fn test_part_a_lim3() {
-        let result = solve::<false>(TEST_INPUT, 2, 50);
+        let result = solve::<false>(&parse(TEST_INPUT), 2, 50);
         assert_eq!(result, Answer::Number(1));
     }
 
     #[test]
     fn test_part_b_lim0() {
-        let result = solve::<false>(TEST_INPUT, 20, 75);
+        let result = solve::<false>(&parse(TEST_INPUT), 20, 75);
         assert_eq!(result, Answer::Number(3));
     }
 
     #[test]
     fn test_part_b_lim1() {
-        let result = solve::<false>(TEST_INPUT, 20, 70);
+        let result = solve::<false>(&parse(TEST_INPUT), 20, 70);
         assert_eq!(result, Answer::Number(41));
     }
 
@@ -202,13 +205,13 @@ mod tests {
 
     #[test]
     fn test_reddit_case_1() {
-        let result = solve::<true>(TEST_INPUT_REDDIT, 20, 30);
+        let result = solve::<true>(&parse(TEST_INPUT_REDDIT), 20, 30);
         assert_eq!(result, Answer::Number(299));
     }
 
     #[test]
     fn test_reddit_case_2() {
-        let result = solve::<true>(TEST_INPUT_REDDIT, 20, 28);
+        let result = solve::<true>(&parse(TEST_INPUT_REDDIT), 20, 28);
         assert_eq!(result, Answer::Number(436 + 299));
     }
 

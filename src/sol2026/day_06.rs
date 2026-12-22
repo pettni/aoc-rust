@@ -4,7 +4,9 @@ use crate::Answer;
 use crate::hash::{FxHashMap, FxHashMapBuilder, FxHashSet, FxHashSetBuilder};
 use crate::vector::Vec2i;
 
-fn parse_neighbors(input: &str) -> FxHashMap<usize, FxHashSet<usize>> {
+type Neighbors = FxHashMap<usize, FxHashSet<usize>>;
+
+pub fn parse(input: &str) -> Neighbors {
     let mut neighbors = FxHashMap::<usize, FxHashSet<usize>>::new();
 
     for row in input.trim().lines() {
@@ -25,8 +27,7 @@ fn parse_neighbors(input: &str) -> FxHashMap<usize, FxHashSet<usize>> {
     neighbors
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let neighbors = parse_neighbors(input);
+pub fn part_a(neighbors: &Neighbors) -> Answer {
     let mut candidates = neighbors.keys().copied().collect::<FxHashSet<usize>>();
 
     while candidates.len() > 1 {
@@ -47,10 +48,8 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(*candidates.iter().next().unwrap() as i64)
 }
 
-fn solve_b(input: &str, target: usize, p1: Vec2i, p2: Vec2i, p3: Vec2i) -> Answer {
+fn solve_b(neighbors: &Neighbors, target: usize, p1: Vec2i, p2: Vec2i, p3: Vec2i) -> Answer {
     // establish local (i, j) coordinates
-    let neighbors = parse_neighbors(input);
-
     let init = neighbors
         .iter()
         .filter(|(_, es)| es.len() == 2)
@@ -126,9 +125,9 @@ fn solve_b(input: &str, target: usize, p1: Vec2i, p2: Vec2i, p3: Vec2i) -> Answe
     Answer::NumberPair(pt.x(), pt.y())
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(neighbors: &Neighbors) -> Answer {
     solve_b(
-        input,
+        neighbors,
         2026,
         Vec2i::new(47, 30),
         Vec2i::new(29, 59),
@@ -153,14 +152,14 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(6));
     }
 
     #[test]
     fn test_part_b() {
         let result = solve_b(
-            TEST_INPUT,
+            &parse(TEST_INPUT),
             7,
             Vec2i::new(11, 20),
             Vec2i::new(10, 22),

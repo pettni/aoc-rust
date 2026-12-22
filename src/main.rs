@@ -1,9 +1,8 @@
-use aoc::{Answer, YEARS, get_default_data_path, get_solutions};
+use aoc::{YEARS, get_default_data_path, get_solutions};
 use clap::{ArgAction, Parser, Subcommand};
 use std::fs;
-use std::hint::black_box;
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 #[cfg(feature = "dhat-heap")]
 #[global_allocator]
@@ -42,33 +41,8 @@ struct RunAllArgs {
     pub year: Option<u32>,
 }
 
-fn part_run(f: impl Fn(&str) -> Answer, input: &str, benchmark: bool) -> (Answer, Duration, u128) {
-    let t0 = Instant::now();
-    let answer = {
-        #[cfg(feature = "dhat-heap")]
-        let _profiler = dhat::Profiler::new_heap();
-        f(input)
-    };
-    let dt0 = t0.elapsed();
-
-    if !benchmark {
-        (answer, dt0, 1)
-    } else {
-        let n = (Duration::from_secs(1).as_nanos() / dt0.as_nanos().max(10)).clamp(3, 10000);
-        let mut timers: Vec<Duration> = vec![];
-        for _ in 0..n {
-            let t0 = Instant::now();
-            black_box(f(black_box(input)));
-            timers.push(t0.elapsed());
-        }
-        timers.sort_unstable();
-        let dt = timers[timers.len() / 2];
-        (answer, dt, n)
-    }
-}
-
 fn main_run(args: &RunArgs) -> Result<Duration, Box<dyn std::error::Error>> {
-    let (part_a, part_b) = get_solutions(args.year, args.day);
+    let run = get_solutions(args.year, args.day);
 
     let path: PathBuf = args
         .input
@@ -77,15 +51,20 @@ fn main_run(args: &RunArgs) -> Result<Duration, Box<dyn std::error::Error>> {
     let data =
         fs::read_to_string(&path).unwrap_or_else(|_| panic!("Couldn't open file {:?}", path));
 
-    let (out_a, dt_a, n_a) = part_run(part_a, data.as_str(), args.benchmark);
-    let dt_a_ms = dt_a.as_secs_f64() * 1e3;
-    println!("Part a: {out_a:<16} {dt_a_ms:>10.3}ms [N={n_a}]");
-
-    let (out_b, dt_b, n_b) = part_run(part_b, data.as_str(), args.benchmark);
-    let dt_b_ms = dt_b.as_secs_f64() * 1e3;
-    println!("Part b: {out_b:<16} {dt_b_ms:>10.3}ms [N={n_b}]");
-
-    Ok(dt_a + dt_b)
+    let result = run(&data, args.benchmark);
+    let (a, time_a) = result.part_a;
+    let (b, time_b) = result.part_b;
+    let total = result.parse.duration + time_a.duration + time_b.duration;
+    let ms_parse = result.parse.duration.as_secs_f64() * 1e3;
+    println!(
+        "{:<24} {ms_parse:>10.3}ms [N={}]",
+        "Parse:", result.parse.iterations
+    );
+    let ms_a = time_a.duration.as_secs_f64() * 1e3;
+    let ms_b = time_b.duration.as_secs_f64() * 1e3;
+    println!("Part a: {a:<16} {ms_a:>10.3}ms [N={}]", time_a.iterations);
+    println!("Part b: {b:<16} {ms_b:>10.3}ms [N={}]", time_b.iterations);
+    Ok(total)
 }
 
 fn main_run_all(args: &RunAllArgs) -> Result<(), Box<dyn std::error::Error>> {

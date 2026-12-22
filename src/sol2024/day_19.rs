@@ -25,7 +25,7 @@ fn count_valid_patterns_dp(pattern: &str, trie: &Trie) -> u64 {
     dp[0]
 }
 
-fn parse(input: &str) -> (Trie, Vec<&str>) {
+pub fn parse(input: &str) -> (Trie, Vec<&str>) {
     let mut overall_iter = input.trim().split("\n\n");
     let towels = overall_iter.next().unwrap().split(",").map(|x| x.trim());
     let trie = Trie::from_word_iterator(towels);
@@ -33,20 +33,18 @@ fn parse(input: &str) -> (Trie, Vec<&str>) {
     (trie, words)
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (trie, words) = parse(input);
+pub fn part_a((trie, words): &(Trie, Vec<&str>)) -> Answer {
     let ret = words
         .par_iter()
-        .filter(|x| count_valid_patterns_dp(x, &trie) > 0)
+        .filter(|x| count_valid_patterns_dp(x, trie) > 0)
         .count();
     Answer::Number(ret as i64)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (trie, words) = parse(input);
+pub fn part_b((trie, words): &(Trie, Vec<&str>)) -> Answer {
     let ret = words
         .par_iter()
-        .map(|x| count_valid_patterns_dp(x, &trie))
+        .map(|x| count_valid_patterns_dp(x, trie))
         .sum::<u64>();
     Answer::Number(ret as i64)
 }
@@ -78,19 +76,19 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(6));
     }
 
     #[test]
     fn test_part_a_impossible() {
-        let result = part_a(TEST_INPUT_IMPOSSIBLE);
+        let result = part_a(&parse(TEST_INPUT_IMPOSSIBLE));
         assert_eq!(result, Answer::Number(0));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(16));
     }
 

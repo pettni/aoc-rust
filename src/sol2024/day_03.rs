@@ -21,19 +21,8 @@ fn mul_expr(input: &str) -> IResult<&str, (i64, i64)> {
     pattern.parse(input)
 }
 
-fn mul_exprs(input: &str) -> IResult<&str, Vec<(i64, i64)>> {
-    let take_one = map(many_till(anychar, mul_expr), |(_, y)| y);
-    many1(take_one).parse(input)
-}
-
-pub fn part_a(input: &str) -> Answer {
-    let (_, data) = mul_exprs(input).unwrap();
-    let res = data.iter().map(|(x, y)| x * y).sum();
-    Answer::Number(res)
-}
-
 #[derive(Debug)]
-enum Token {
+pub enum Token {
     Mul(i64),
     Do,
     Dont,
@@ -52,9 +41,21 @@ fn token_parser(input: &str) -> IResult<&str, Vec<Token>> {
     tokens.parse(input)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (_, data) = token_parser(input).unwrap();
+pub fn parse(input: &str) -> Vec<Token> {
+    token_parser(input).unwrap().1
+}
 
+pub fn part_a(data: &[Token]) -> Answer {
+    let mut sum = 0;
+    for token in data {
+        if let Token::Mul(value) = token {
+            sum += value;
+        }
+    }
+    Answer::Number(sum)
+}
+
+pub fn part_b(data: &[Token]) -> Answer {
     let folder = |(skip, cum), token: &Token| match token {
         Token::Mul(m) => (skip, if skip { cum } else { cum + m }),
         Token::Do => (false, cum),
@@ -77,14 +78,21 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT1);
+        let result = part_a(&parse(TEST_INPUT1));
         assert_eq!(result, Answer::Number(161));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT2);
+        let result = part_b(&parse(TEST_INPUT2));
         assert_eq!(result, Answer::Number(48));
+    }
+
+    #[test]
+    fn test_control_tokens() {
+        let tokens = parse("don't()mul(2,3)do()mul(4,5)");
+        assert_eq!(part_a(&tokens), Answer::Number(26));
+        assert_eq!(part_b(&tokens), Answer::Number(20));
     }
 
     #[test]

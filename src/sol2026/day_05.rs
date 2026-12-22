@@ -14,7 +14,7 @@ use nom::{
 };
 
 #[derive(Debug, PartialEq, Clone)]
-enum Button {
+pub enum Button {
     Append(i64),
     Multiply(i64),
     Divide(i64),
@@ -59,9 +59,11 @@ fn buttons(input: &str) -> IResult<&str, Vec<Button>> {
     buttons.parse(input)
 }
 
-fn solve(input: &str, cond: &dyn Fn(i64, i64) -> bool) -> Answer {
-    let (_, buttons) = buttons(input.trim()).unwrap();
+pub fn parse(input: &str) -> Vec<Button> {
+    buttons(input.trim()).unwrap().1
+}
 
+fn solve(buttons: &[Button], cond: &dyn Fn(i64, i64) -> bool) -> Answer {
     let mut visited = FxHashSet::<i64>::new();
     let mut queue = VecDeque::<(i64, i64)>::new();
 
@@ -81,12 +83,12 @@ fn solve(input: &str, cond: &dyn Fn(i64, i64) -> bool) -> Answer {
     Answer::Number(visited.iter().sum::<i64>())
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &[Button]) -> Answer {
     let cond = |presses, _| -> bool { presses <= 3 };
     solve(input, &cond)
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &[Button]) -> Answer {
     let cond = |_, num: i64| -> bool { num == 0 || num.ilog10() < 4 };
     solve(input, &cond)
 }
@@ -102,13 +104,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(4268));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(35332647));
     }
 

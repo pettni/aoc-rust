@@ -7,20 +7,21 @@ use itertools::iproduct;
 use rayon::prelude::*;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-enum Visited {
+pub enum Visited {
     Y,
     N,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-enum Tile {
+pub enum Tile {
     Free(Visited),
     Obstacle,
 }
 
 type State = (Vec2i, Dir);
 
-fn parse_board(chars: &[&str]) -> (State, Map<Tile>) {
+pub fn parse(input: &str) -> (State, Map<Tile>) {
+    let chars: Vec<_> = input.lines().collect();
     let parse_tile = |c: char| -> Tile {
         match c {
             '.' => Tile::Free(Visited::N),
@@ -62,16 +63,14 @@ fn step(state: &State, map: &Map<Tile>, extra_obs: Option<&Vec2i>) -> Option<Sta
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let chars: Vec<_> = input.lines().collect();
-    let (state_inner, map) = parse_board(&chars);
-    let mut state: Option<State> = Some(state_inner);
+pub fn part_a((state0, map): &(State, Map<Tile>)) -> Answer {
+    let mut state: Option<State> = Some(*state0);
 
     let mut visited = BitVec::from_elem(130 * 130, false);
 
     while let Some((pos, _)) = state {
         visited.set(pos.linear_idx(130), true);
-        state = state.and_then(|s| step(&s, &map, None));
+        state = state.and_then(|s| step(&s, map, None));
     }
 
     let res = visited.count_ones();
@@ -105,13 +104,12 @@ fn has_loop(state0: &State, map: &Map<Tile>, extra_obs: &Vec2i) -> bool {
     false
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b((state0, map): &(State, Map<Tile>)) -> Answer {
     // Follow path as in part_a. At each state where there is no obstacle,
     // put an obstacle in front of the guard and unroll to see if we create a loop.
 
-    let chars: Vec<_> = input.lines().collect();
-    let (state0, mut map) = parse_board(&chars);
-    let mut state: Option<State> = Some(state0);
+    let mut map = map.clone();
+    let mut state: Option<State> = Some(*state0);
     let mut maybe_prev: Option<State> = None;
 
     // collect candidate (init, obstacle_pos) pairs along the nominal path
@@ -156,13 +154,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(41));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(6));
     }
 

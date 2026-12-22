@@ -100,8 +100,12 @@ fn cost(map: &Map<char>) -> i64 {
         .sum()
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let mut map = Map::from_lines(input.trim().lines(), &|x| x);
+pub fn parse(input: &str) -> Map<char> {
+    Map::from_lines(input.trim().lines(), &|x| x)
+}
+
+pub fn part_a(input: &Map<char>) -> Answer {
+    let mut map = input.clone();
     loop {
         if !fill_map(&mut map) {
             break;
@@ -140,8 +144,8 @@ fn creates_loop(map: &Map<char>, ij: &Vec2i, test: char, num_blocked: usize) -> 
     }
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let mut map = Map::from_lines(input.trim().lines(), &|x| x);
+pub fn part_b(input: &Map<char>) -> Answer {
+    let mut map = input.clone();
     let num_blocked = map.iter_values().filter(|x| **x == '#').count();
 
     loop {
@@ -223,25 +227,25 @@ mod tests {
 
     #[test]
     fn test_part_a_1() {
-        let result = part_a(TEST_INPUT1);
+        let result = part_a(&parse(TEST_INPUT1));
         assert_eq!(result, Answer::Number(290521));
     }
 
     #[test]
     fn test_part_a_2() {
-        let result = part_a(TEST_INPUT2);
+        let result = part_a(&parse(TEST_INPUT2));
         assert_eq!(result, Answer::Number(1853455));
     }
 
     #[test]
     fn test_part_b_1() {
-        let result = part_b(TEST_INPUT1);
+        let result = part_b(&parse(TEST_INPUT1));
         assert_eq!(result, Answer::Number(662985));
     }
 
     #[test]
     fn test_part_b_2() {
-        let result = part_b(TEST_INPUT2);
+        let result = part_b(&parse(TEST_INPUT2));
         assert_eq!(result, Answer::Number(2663193));
     }
 

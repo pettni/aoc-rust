@@ -1,8 +1,8 @@
-use crate::parsing::{parse_row_of_ints, parse_row_of_x};
+use crate::parsing::parse_row_of_x;
 use crate::Answer;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Op {
+pub enum Op {
     Plus,
     Times,
 }
@@ -31,54 +31,46 @@ impl Op {
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let lines = input.lines().collect::<Vec<_>>();
-    let numbers = lines[0..lines.len() - 1]
-        .iter()
-        .map(|x| parse_row_of_ints(x).unwrap().1)
-        .collect::<Vec<_>>();
-    let ops = parse_row_of_x(lines[lines.len() - 1], &Op::from_str)
+type Worksheet = (Vec<Vec<Option<u32>>>, Vec<Op>);
+
+pub fn parse(input: &str) -> Worksheet {
+    let mut lines = input.lines().collect::<Vec<_>>();
+    let ops = parse_row_of_x(lines.pop().unwrap(), &Op::from_str)
         .unwrap()
         .1;
-
-    let result = (0..ops.len())
-        .map(|i| {
-            numbers
-                .iter()
-                .map(|ns| ns[i])
-                .fold(ops[i].id(), |a, b| ops[i].op(a, b))
-        })
-        .sum();
-
-    Answer::Number(result)
+    let digits = lines
+        .iter()
+        .map(|line| line.chars().map(|c| c.to_digit(10)).collect())
+        .collect();
+    (digits, ops)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let lines = input.lines().collect::<Vec<_>>();
-    let numbers = lines[0..lines.len() - 1]
-        .iter()
-        .map(|x| x.chars().map(|c| c.to_digit(10)).collect::<Vec<_>>())
-        .collect::<Vec<_>>();
-    let w = numbers.iter().map(|x| x.len()).max().unwrap();
+fn number(digits: impl Iterator<Item = u32>) -> Option<i64> {
+    digits.map(i64::from).reduce(|n, digit| n * 10 + digit)
+}
 
-    let ops = parse_row_of_x(lines[lines.len() - 1], &Op::from_str)
-        .unwrap()
-        .1;
+pub fn part_a((digits, ops): &Worksheet) -> Answer {
+    let mut results = ops.iter().map(|op| op.id()).collect::<Vec<_>>();
+    for row in digits {
+        let numbers = row
+            .split(Option::is_none)
+            .filter_map(|group| number(group.iter().flatten().copied()));
+        for (i, n) in numbers.enumerate() {
+            results[i] = ops[i].op(results[i], n);
+        }
+    }
+    Answer::Number(results.iter().sum())
+}
+
+pub fn part_b((digits, ops): &Worksheet) -> Answer {
+    let w = digits.iter().map(|x| x.len()).max().unwrap();
 
     let mut ops_idx = 0;
     let mut total_result = 0;
     let mut op_result = ops[ops_idx].id();
 
     (0..w).for_each(|hidx| {
-        let vert_num = numbers.iter().filter_map(|ns| ns.get(hidx)).fold(
-            None,
-            |cur_opt, num_opt| match (cur_opt, num_opt) {
-                (Some(cur), Some(num)) => Some(cur * 10 + *num as i64),
-                (None, Some(num)) => Some(*num as i64),
-                (Some(cur), None) => Some(cur),
-                (None, None) => None,
-            },
-        );
+        let vert_num = number(digits.iter().filter_map(|row| *row.get(hidx)?));
         match vert_num {
             None => {
                 total_result += op_result;
@@ -106,14 +98,21 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(4277556));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(3263827));
+    }
+
+    #[test]
+    fn test_shared_digits() {
+        let worksheet = parse("12  3\n 4 56\n+  *");
+        assert_eq!(part_a(&worksheet), Answer::Number(184));
+        assert_eq!(part_b(&worksheet), Answer::Number(205));
     }
 
     #[test]

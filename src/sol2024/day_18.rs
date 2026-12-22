@@ -5,7 +5,7 @@ use crate::dir::{DIRECTIONS, Dir};
 use crate::map2d::Map;
 use crate::vector::Vec2i;
 
-fn parse(input: &str) -> Vec<Vec2i> {
+pub fn parse(input: &str) -> Vec<Vec2i> {
     input
         .trim()
         .lines()
@@ -13,8 +13,7 @@ fn parse(input: &str) -> Vec<Vec2i> {
         .collect::<Vec<_>>()
 }
 
-fn solve_part_a(input: &str, h: usize, w: usize, n: usize) -> Answer {
-    let bytes = parse(input);
+fn solve_part_a(bytes: &[Vec2i], h: usize, w: usize, n: usize) -> Answer {
     let mut map = Map::<char>::new_constant(h, w, '.');
     for byte in &bytes[0..n] {
         map[byte] = '#';
@@ -28,7 +27,7 @@ fn solve_part_a(input: &str, h: usize, w: usize, n: usize) -> Answer {
     Answer::Number(costmap[(h - 1, w - 1)] as i64)
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &[Vec2i]) -> Answer {
     solve_part_a(input, 71, 71, 1024)
 }
 
@@ -53,8 +52,7 @@ fn run_bfs(map: &Map<char>, queue: &mut VecDeque<(Vec2i, u64)>, costmap: &mut Ma
     queue.clear();
 }
 
-fn solve_part_b(input: &str, h: usize, w: usize, n: usize) -> Answer {
-    let bytes = parse(input);
+fn solve_part_b(bytes: &[Vec2i], h: usize, w: usize, n: usize) -> Answer {
     let mut map = Map::<char>::new_constant(h, w, '.');
     for byte in &bytes[0..n] {
         map[byte] = '#';
@@ -121,7 +119,7 @@ fn solve_part_b(input: &str, h: usize, w: usize, n: usize) -> Answer {
     unreachable!();
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &[Vec2i]) -> Answer {
     solve_part_b(input, 71, 71, 1024)
 }
 
@@ -160,13 +158,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = solve_part_a(TEST_INPUT, 7, 7, 12);
+        let result = solve_part_a(&parse(TEST_INPUT), 7, 7, 12);
         assert_eq!(result, Answer::Number(22));
     }
 
     #[test]
     fn test_part_b() {
-        let result = solve_part_b(TEST_INPUT, 7, 7, 12);
+        let result = solve_part_b(&parse(TEST_INPUT), 7, 7, 12);
         assert_eq!(result, Answer::String("6,1".into()));
     }
 

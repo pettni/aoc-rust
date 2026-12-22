@@ -15,13 +15,12 @@ fn parse_numbers(input: &str) -> IResult<&str, (&str, Vec<&str>)> {
     Ok((input, (name, children)))
 }
 
-// Solve with exhaustive dfs
-pub fn part_a(input: &str) -> Answer {
-    let node_to_children = input
-        .lines()
-        .map(|x| parse_numbers(x).unwrap().1)
-        .collect::<FxHashMap<&str, Vec<&str>>>();
+pub fn parse(input: &str) -> FxHashMap<&str, Vec<&str>> {
+    input.lines().map(|x| parse_numbers(x).unwrap().1).collect()
+}
 
+// Solve with exhaustive dfs
+pub fn part_a(node_to_children: &FxHashMap<&str, Vec<&str>>) -> Answer {
     let mut stack: Vec<&str> = vec!["you"];
 
     let mut res = 0;
@@ -67,14 +66,9 @@ fn reverse_topological_sort<'a>(
 }
 
 // Solve dynamic programming in reverse topological sort order
-pub fn part_b(input: &str) -> Answer {
-    let node_to_children = input
-        .lines()
-        .map(|x| parse_numbers(x).unwrap().1)
-        .collect::<FxHashMap<&str, Vec<&str>>>();
-
+pub fn part_b(node_to_children: &FxHashMap<&str, Vec<&str>>) -> Answer {
     // reverse topological sort
-    let reverse_order = reverse_topological_sort("svr", &node_to_children);
+    let reverse_order = reverse_topological_sort("svr", node_to_children);
 
     // (visited both, visited fft, visited dac, visited none)
     let mut node_to_npaths: FxHashMap<&str, Vec4i> = FxHashMap::new();
@@ -147,13 +141,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT_A);
+        let result = part_a(&parse(TEST_INPUT_A));
         assert_eq!(result, Answer::Number(5));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT_B);
+        let result = part_b(&parse(TEST_INPUT_B));
         assert_eq!(result, Answer::Number(2));
     }
 

@@ -2,7 +2,9 @@ use crate::Answer;
 use itertools::Itertools;
 use std::cmp::Ordering;
 
-fn read_input(input: &str) -> (Vec<(i64, i64)>, Vec<Vec<i64>>) {
+type Manual = (Vec<(i64, i64)>, Vec<Vec<i64>>);
+
+pub fn parse(input: &str) -> Manual {
     let lines: Vec<_> = input.lines().collect();
     let mut split_iter = lines.split(|x| x.is_empty());
 
@@ -70,9 +72,8 @@ fn graph_ordering(graph: &Graph, a: &i64, b: &i64) -> Ordering {
     Ordering::Equal
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (ordering, updates) = read_input(input);
-    let graph = Graph::create_from_edges(&ordering);
+pub fn part_a((ordering, updates): &Manual) -> Answer {
+    let graph = Graph::create_from_edges(ordering);
     let res = updates
         .iter()
         .filter(|update| update.is_sorted_by(|a, b| graph_ordering(&graph, a, b) == Ordering::Less))
@@ -81,14 +82,12 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(res)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (ordering, mut updates) = read_input(input);
-    let graph = Graph::create_from_edges(&ordering);
+pub fn part_b((ordering, updates): &Manual) -> Answer {
+    let graph = Graph::create_from_edges(ordering);
     let mut unordered_updates: Vec<_> = updates
-        .iter_mut()
-        .filter(|update| {
-            !update.is_sorted_by(|a, b| graph_ordering(&graph, a, b) == Ordering::Less)
-        })
+        .iter()
+        .filter(|update| !update.is_sorted_by(|a, b| graph_ordering(&graph, a, b) == Ordering::Less))
+        .cloned()
         .collect();
     for update in &mut unordered_updates {
         update.sort_by(|a, b| graph_ordering(&graph, a, b));
@@ -139,13 +138,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(143));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(123));
     }
 

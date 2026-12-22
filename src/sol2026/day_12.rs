@@ -20,7 +20,7 @@ use nom::{
 };
 
 #[derive(Debug)]
-struct Room {
+pub struct Room {
     id: char,
     recursive: Map<char>,
     mundane: Map<char>,
@@ -32,7 +32,7 @@ fn map(input: &str) -> IResult<&str, Map<char>> {
         .parse(input)
 }
 
-fn parse(input: &str) -> IResult<&str, Vec<Room>> {
+fn rooms(input: &str) -> IResult<&str, Vec<Room>> {
     let room = (
         delimited(
             (tag("Room"), space1),
@@ -208,9 +208,11 @@ fn solve_recursive(map: &Map<char>, previous: &FxHashMap<char, Graph>) -> Graph 
     ret
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (_, rooms) = parse(input.trim()).unwrap();
+pub fn parse(input: &str) -> Vec<Room> {
+    rooms(input.trim()).unwrap().1
+}
 
+pub fn part_a(rooms: &[Room]) -> Answer {
     // mundane solution for each room
     let mut solutions = rooms
         .iter()
@@ -247,8 +249,7 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(response as i64)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let _ = input;
+pub fn part_b(_: &[Room]) -> Answer {
     Answer::default()
 }
 
@@ -320,7 +321,7 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(19472200));
     }
 

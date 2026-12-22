@@ -2,7 +2,9 @@ use crate::hash::*;
 
 use crate::Answer;
 
-fn parse(input: &str) -> (FxHashSet<&str>, FxHashMap<&str, FxHashSet<&str>>) {
+type Network<'a> = (FxHashSet<&'a str>, FxHashMap<&'a str, FxHashSet<&'a str>>);
+
+pub fn parse(input: &str) -> Network<'_> {
     let edges = input
         .trim()
         .lines()
@@ -29,8 +31,7 @@ fn parse(input: &str) -> (FxHashSet<&str>, FxHashMap<&str, FxHashSet<&str>>) {
     (nodes, adj)
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (nodes, adj) = parse(input);
+pub fn part_a((nodes, adj): &Network<'_>) -> Answer {
     // find number of 3-cliques that contain a 't' node
     let mut result = 0;
     for a in nodes.iter() {
@@ -51,8 +52,7 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(result)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (nodes, adj) = parse(input);
+pub fn part_b((nodes, adj): &Network<'_>) -> Answer {
     // find largest clique
     let mut queue: Vec<(Vec<&str>, FxHashSet<&str>)> = Vec::new();
     for a in nodes.iter() {
@@ -125,13 +125,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(7));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::String("co,de,ka,ta".into()));
     }
 

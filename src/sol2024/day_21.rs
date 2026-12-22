@@ -10,7 +10,7 @@ trait KeypadButtons {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum NumButton {
+pub enum NumButton {
     Digit(u32),
     A,
 }
@@ -215,7 +215,19 @@ fn create_motion_profile(motion: &[DirButton], stoi: &HashMap<Vec<DirButton>, us
     ret
 }
 
-fn solve(input: &str, num_robots: usize) -> Answer {
+pub fn parse(input: &str) -> Vec<(u64, Vec<NumButton>)> {
+    input
+        .trim()
+        .lines()
+        .map(|word| {
+            let action_num = word[0..3].parse::<u64>().unwrap();
+            let buttons = word.chars().flat_map(NumButton::from_char).collect();
+            (action_num, buttons)
+        })
+        .collect()
+}
+
+fn solve(input: &[(u64, Vec<NumButton>)], num_robots: usize) -> Answer {
     // output
     // R3: <vA  <A   A  >>^A  vA  A <^A  >A <v<A >>^A  vA  ^A  <vA  >^A  <v<A  >^A  >A   A  vA  ^A                       -- len 68
     // R2:   v   <   <     A   >  >   ^   A    <    A   >   A    v    A     <    ^   A   A   >   A   <vA   A   A   >^A   -- len 28
@@ -227,18 +239,10 @@ fn solve(input: &str, num_robots: usize) -> Answer {
 
     let keypads = Keypads::new();
 
-    let words = input.trim().lines().collect::<Vec<_>>();
-
-    // All O keypresses
-    let o_presses = words
-        .iter()
-        .map(|w| w.chars().flat_map(NumButton::from_char).collect::<Vec<_>>())
-        .collect::<Vec<_>>();
-
     // Each 0 keypress can be realized by several R1 keypresses.
-    let r1_presses: Vec<Vec<Vec<DirButton>>> = o_presses
+    let r1_presses: Vec<Vec<Vec<DirButton>>> = input
         .iter()
-        .map(|o_action| plan_motion(NumButton::A, o_action, &keypads.num_keypad))
+        .map(|(_, o_action)| plan_motion(NumButton::A, o_action, &keypads.num_keypad))
         .collect::<Vec<_>>();
 
     // Map of Rk sequence -> R{k+1} sequences
@@ -282,10 +286,10 @@ fn solve(input: &str, num_robots: usize) -> Answer {
     }
 
     // Can now compute the result for each word.
-    let result = words
+    let result = input
         .iter()
         .zip(r1_presses)
-        .map(|(word, r1_action)| {
+        .map(|((action_num, _), r1_action)| {
             let min_len = r1_action
                 .iter()
                 .map(|r1_input| {
@@ -294,7 +298,6 @@ fn solve(input: &str, num_robots: usize) -> Answer {
                 })
                 .min()
                 .unwrap();
-            let action_num = word[0..3].parse::<u64>().unwrap();
             action_num * min_len
         })
         .sum::<u64>();
@@ -302,11 +305,11 @@ fn solve(input: &str, num_robots: usize) -> Answer {
     Answer::Number(result as i64)
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &[(u64, Vec<NumButton>)]) -> Answer {
     solve(input, 3)
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &[(u64, Vec<NumButton>)]) -> Answer {
     solve(input, 26)
 }
 
@@ -325,13 +328,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(126384));
     }
 
     #[test]
     fn test_iter() {
-        let result = solve(TEST_INPUT, 3);
+        let result = solve(&parse(TEST_INPUT), 3);
         assert_eq!(result, Answer::Number(126384));
     }
 

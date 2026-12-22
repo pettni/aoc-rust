@@ -27,7 +27,7 @@ impl Op {
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-struct Init<'a> {
+pub struct Init<'a> {
     name: &'a str,
     val: bool,
 }
@@ -42,7 +42,7 @@ impl<'a> Init<'a> {
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-struct Transition<'a> {
+pub struct Transition<'a> {
     left: &'a str,
     op: Op,
     rght: &'a str,
@@ -61,7 +61,9 @@ impl<'a> Transition<'a> {
     }
 }
 
-fn parse(input: &str) -> (Vec<Init<'_>>, Vec<Transition<'_>>) {
+type Circuit<'a> = (Vec<Init<'a>>, Vec<Transition<'a>>);
+
+pub fn parse(input: &str) -> Circuit<'_> {
     let mut line_spl = input.trim().split("\n\n");
     let init = line_spl
         .next()
@@ -122,16 +124,15 @@ fn simulate<'a>(
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (init, transitions) = parse(input);
-    Answer::Number(simulate(&init, &transitions).unwrap().0 as i64)
+pub fn part_a((init, transitions): &Circuit<'_>) -> Answer {
+    Answer::Number(simulate(init, transitions).unwrap().0 as i64)
 }
 
-fn solve_part_b(_input: &str, _op: &str, _n: u32) -> Answer {
+fn solve_part_b(_input: &Circuit<'_>, _op: &str, _n: u32) -> Answer {
     Answer::Unimplemented
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &Circuit<'_>) -> Answer {
     solve_part_b(input, "add", 4)
 }
 
@@ -205,13 +206,13 @@ mod tests {
 
     #[test]
     fn test_part_a_s() {
-        let result = part_a(TEST_INPUT_S);
+        let result = part_a(&parse(TEST_INPUT_S));
         assert_eq!(result, Answer::Number(4));
     }
 
     #[test]
     fn test_part_a_m() {
-        let result = part_a(TEST_INPUT_L);
+        let result = part_a(&parse(TEST_INPUT_L));
         assert_eq!(result, Answer::Number(2024));
     }
 
@@ -239,7 +240,7 @@ mod tests {
 
     #[test]
     fn test_part_b() {
-        let result = solve_part_b(TEST_INPUT_B, "and", 2);
+        let result = solve_part_b(&parse(TEST_INPUT_B), "and", 2);
         assert_eq!(result, Answer::Unimplemented);
     }
 

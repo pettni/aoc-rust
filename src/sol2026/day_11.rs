@@ -46,7 +46,7 @@ impl Guard {
 }
 
 #[derive(Debug)]
-struct Instruction {
+pub struct Instruction {
     sign: i64,
     b: i64,
     g: Option<Guard>,
@@ -101,7 +101,7 @@ fn value(input: &str) -> IResult<&str, Value> {
     parser.parse(input)
 }
 
-fn parse(input: &str) -> IResult<&str, Vec<Instruction>> {
+fn instructions(input: &str) -> IResult<&str, Vec<Instruction>> {
     let guard = (
         delimited((space0, tag("if"), space1), value, space1),
         one_of("><"),
@@ -125,15 +125,16 @@ fn parse(input: &str) -> IResult<&str, Vec<Instruction>> {
 
 const TARGET: i64 = 2026;
 
-pub fn part_a(input: &str) -> Answer {
-    let (_, instructions) = parse(input).unwrap();
+pub fn parse(input: &str) -> Vec<Instruction> {
+    instructions(input).unwrap().1
+}
+
+pub fn part_a(instructions: &[Instruction]) -> Answer {
     let result = instructions.iter().fold(TARGET, |cur, is| is.apply(cur));
     Answer::Number(result)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (_, instructions) = parse(input).unwrap();
-
+pub fn part_b(instructions: &[Instruction]) -> Answer {
     let result = instructions
         .iter()
         .rev()
@@ -169,13 +170,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(3545));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(40));
     }
 

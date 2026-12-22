@@ -1,9 +1,11 @@
 use crate::Answer;
 use rayon::prelude::*;
 
-pub fn part_a(input: &str) -> Answer {
-    let m: Vec<_> = input.lines().collect();
+pub fn parse(input: &str) -> Vec<&str> {
+    input.lines().collect()
+}
 
+pub fn part_a(m: &[&str]) -> Answer {
     // iterate over starting index
     let nrows = m.len();
     let ncols = m[0].len();
@@ -37,9 +39,7 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(count)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let m: Vec<_> = input.lines().collect();
-
+pub fn part_b(m: &[&str]) -> Answer {
     let row_counter = |i: usize| {
         let mut row_count = 0;
         for j in 0..m[i].len() - 2 {
@@ -80,13 +80,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(18));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(9));
     }
 

@@ -4,16 +4,18 @@ use itertools::Itertools;
 use rayon::prelude::*;
 use std::cmp::{max, min};
 
-pub fn part_a(input: &str) -> Answer {
-    let coords = input
+pub fn parse(input: &str) -> Vec<Vec2i> {
+    input
         .lines()
         .map(|row| {
             row.split(",")
                 .map(|x| x.parse::<i64>().unwrap())
                 .collect::<Vec2i>()
         })
-        .collect::<Vec<_>>();
+        .collect()
+}
 
+pub fn part_a(coords: &[Vec2i]) -> Answer {
     let max_area = coords
         .par_iter()
         .enumerate()
@@ -89,16 +91,7 @@ fn intersects(l1: &Line, l2: &Line) -> bool {
     false
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let coords = input
-        .lines()
-        .map(|row| {
-            row.split(",")
-                .map(|x| x.parse::<i64>().unwrap())
-                .collect::<Vec2i>()
-        })
-        .collect::<Vec<_>>();
-
+pub fn part_b(coords: &[Vec2i]) -> Answer {
     let (mut vlines, mut hlines): (Vec<Line>, Vec<Line>) = coords
         .iter()
         .cycle()
@@ -195,25 +188,25 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(50));
     }
 
     #[test]
     fn test_part_a_man() {
-        let result = part_a(TEST_INPUT_MAN);
+        let result = part_a(&parse(TEST_INPUT_MAN));
         assert_eq!(result, Answer::Number(100));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(24));
     }
 
     #[test]
     fn test_part_b_man() {
-        let result = part_b(TEST_INPUT_MAN);
+        let result = part_b(&parse(TEST_INPUT_MAN));
         assert_eq!(result, Answer::Number(100));
     }
 

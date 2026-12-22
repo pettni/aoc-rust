@@ -4,7 +4,7 @@ use crate::map2d::Map;
 use crate::vector::Vec2i;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-enum Tile {
+pub enum Tile {
     Machine,
     Free,
 }
@@ -39,17 +39,20 @@ fn can_remove(map: &Map<Tile>, pos: Vec2i) -> bool {
     }
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let map = Map::from_lines(input.lines(), &Tile::from_char);
+pub fn parse(input: &str) -> Map<Tile> {
+    Map::from_lines(input.lines(), &Tile::from_char)
+}
+
+pub fn part_a(map: &Map<Tile>) -> Answer {
     let response = map
         .iter_coords()
-        .filter(|pos| can_remove(&map, *pos))
+        .filter(|pos| can_remove(map, *pos))
         .count();
     Answer::Number(response as i64)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let mut map = Map::from_lines(input.lines(), &Tile::from_char);
+pub fn part_b(map: &Map<Tile>) -> Answer {
+    let mut map = map.clone();
     let mut removed_total = 0;
     loop {
         let mut removed = 0;
@@ -87,13 +90,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(13));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(43));
     }
 

@@ -14,7 +14,7 @@ type Scalar = i32;
 type Veci = Vector<13, Scalar>;
 
 #[derive(Debug, PartialEq, Clone)]
-struct Problem {
+pub struct Problem {
     target: Veci,
     a_cols: Vec<Veci>,
     jolts: Veci,
@@ -106,12 +106,17 @@ fn get_children<const PARTA: bool>(
     )
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let response = input
-        .lines()
-        .par_bridge()
-        .map(|line| {
-            let problem = parse_problem(line).unwrap().1;
+pub fn parse(input: &str) -> Vec<Problem> {
+    input
+        .par_lines()
+        .map(|line| parse_problem(line).unwrap().1)
+        .collect()
+}
+
+pub fn part_a(problems: &[Problem]) -> Answer {
+    let response = problems
+        .par_iter()
+        .map(|problem| {
             get_children::<true>(&problem.a_cols, &problem.target)
                 .map(|(x_bin, _)| x_bin.iter().sum::<Scalar>())
                 .min()
@@ -161,12 +166,10 @@ fn solve_b(a_cols: &[Veci], b: &Veci) -> Option<Veci> {
     results[b]
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let response = input
-        .lines()
-        .par_bridge()
-        .map(|line| {
-            let problem = parse_problem(line).unwrap().1;
+pub fn part_b(problems: &[Problem]) -> Answer {
+    let response = problems
+        .par_iter()
+        .map(|problem| {
             let sol = solve_b(&problem.a_cols, &problem.jolts);
             sol.unwrap().iter().sum::<Scalar>()
         })
@@ -196,13 +199,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(7));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(33));
     }
 

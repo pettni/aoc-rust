@@ -5,7 +5,7 @@ use itertools::Itertools;
 
 type Groups = FxHashMap<char, Vec<Vec2i>>;
 
-fn parse_input(input: &str) -> (Groups, usize, usize) {
+pub fn parse(input: &str) -> (Groups, usize, usize) {
     let lines: Vec<_> = input.lines().collect();
     let h = lines.len();
     let w = lines[0].len();
@@ -28,11 +28,10 @@ fn parse_input(input: &str) -> (Groups, usize, usize) {
     (groups, h, w)
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (groups, h, w) = parse_input(input);
+pub fn part_a((groups, h, w): &(Groups, usize, usize)) -> Answer {
     let res = groups
         .iter()
-        .flat_map(|(_, group)| find_antinodes::<true>(group, h, w))
+        .flat_map(|(_, group)| find_antinodes::<true>(group, *h, *w))
         .unique()
         .count();
     Answer::Number(res as i64)
@@ -69,11 +68,10 @@ fn find_antinodes<const PARTA: bool>(group: &[Vec2i], h: usize, w: usize) -> Vec
     }
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (groups, h, w) = parse_input(input);
+pub fn part_b((groups, h, w): &(Groups, usize, usize)) -> Answer {
     let res = groups
         .iter()
-        .flat_map(|(_, group)| find_antinodes::<false>(group, h, w))
+        .flat_map(|(_, group)| find_antinodes::<false>(group, *h, *w))
         .unique()
         .count();
     Answer::Number(res as i64)
@@ -101,13 +99,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(14));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(34));
     }
 
@@ -126,7 +124,7 @@ mod tests {
 
     #[test]
     fn test_part_b_part() {
-        let result = part_b(TEST_INPUT_PART);
+        let result = part_b(&parse(TEST_INPUT_PART));
         assert_eq!(result, Answer::Number(9));
     }
 

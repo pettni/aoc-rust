@@ -61,9 +61,11 @@ where
     perimiter
 }
 
-pub fn solve<const PARTB: bool>(input: &str) -> Answer {
-    let map = Map::from_iterators(input.trim().lines().map(|s| s.chars()));
+pub fn parse(input: &str) -> Map<char> {
+    Map::from_iterators(input.trim().lines().map(|s| s.chars()))
+}
 
+pub fn solve<const PARTB: bool>(map: &Map<char>) -> Answer {
     let mut cell_visited: FxHashSet<Vec2i> = FxHashSet::with_capacity(141 * 141);
     let mut contour_visited: FxHashSet<PosDir> = FxHashSet::with_capacity(141 * 141 * 4);
     let mut stack: Vec<(Dir, Vec2i)> = Vec::with_capacity(141 * 141 * 4);
@@ -83,7 +85,7 @@ pub fn solve<const PARTB: bool>(input: &str) -> Answer {
                     if PARTB {
                         let s0 = (cur.step(-dir, 1), dir.turn_left());
                         if !contour_visited.contains(&s0) {
-                            perimiter += trace_contour(&s0, &map, &f_region, &mut contour_visited);
+                            perimiter += trace_contour(&s0, map, &f_region, &mut contour_visited);
                         }
                     } else {
                         perimiter += 1;
@@ -102,11 +104,11 @@ pub fn solve<const PARTB: bool>(input: &str) -> Answer {
     Answer::Number(result)
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &Map<char>) -> Answer {
     solve::<false>(input)
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &Map<char>) -> Answer {
     solve::<true>(input)
 }
 
@@ -124,13 +126,13 @@ mod tests {
 
     #[test]
     fn test_part_a_s() {
-        let result = part_a(TEST_INPUT_S);
+        let result = part_a(&parse(TEST_INPUT_S));
         assert_eq!(result, Answer::Number(140));
     }
 
     #[test]
     fn test_part_b_s() {
-        let result = part_b(TEST_INPUT_S);
+        let result = part_b(&parse(TEST_INPUT_S));
         assert_eq!(result, Answer::Number(80));
     }
 
@@ -144,13 +146,13 @@ mod tests {
 
     #[test]
     fn test_part_a_m() {
-        let result = part_a(TEST_INPUT_M);
+        let result = part_a(&parse(TEST_INPUT_M));
         assert_eq!(result, Answer::Number(772));
     }
 
     #[test]
     fn test_part_b_m() {
-        let result = part_b(TEST_INPUT_M);
+        let result = part_b(&parse(TEST_INPUT_M));
         assert_eq!(result, Answer::Number(436));
     }
 
@@ -169,13 +171,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(1930));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(1206));
     }
 

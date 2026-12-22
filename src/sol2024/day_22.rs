@@ -22,24 +22,26 @@ fn step(mut n: u32) -> u32 {
     n
 }
 
-fn solve_part_a<const N: usize>(input: &str) -> Answer {
+pub fn parse(input: &str) -> Vec<u32> {
+    input.trim().lines().flat_map(str::parse::<u32>).collect()
+}
+
+fn solve_part_a<const N: usize>(input: &[u32]) -> Answer {
     let result = input
-        .trim()
-        .lines()
-        .flat_map(str::parse::<u32>)
-        .par_bridge()
+        .par_iter()
+        .copied()
         .map(|n| successors(Some(n), |x| Some(step(*x))).nth(N).unwrap() as i64)
         .sum::<i64>();
     Answer::Number(result)
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &[u32]) -> Answer {
     solve_part_a::<2000>(input)
 }
 
-fn solve_part_b<const N: usize>(input: &str) -> Answer {
+fn solve_part_b<const N: usize>(input: &[u32]) -> Answer {
     let mut diff_score: Vec<i32> = vec![0; 19 * 19 * 19 * 19];
-    for n in input.trim().lines().flat_map(str::parse::<u32>) {
+    for &n in input {
         let mut last_mod_10: i32 = 0;
         let mut diffs: [i32; 4] = [0, 0, 0, 0];
         let mut seen: Vec<bool> = vec![false; 19 * 19 * 19 * 19];
@@ -62,7 +64,7 @@ fn solve_part_b<const N: usize>(input: &str) -> Answer {
     Answer::Number(*result as i64)
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &[u32]) -> Answer {
     solve_part_b::<2000>(input)
 }
 
@@ -77,13 +79,13 @@ mod tests {
 
     #[test]
     fn test_part_a_single() {
-        let result = solve_part_a::<10>(TEST_INPUT_SINGLE);
+        let result = solve_part_a::<10>(&parse(TEST_INPUT_SINGLE));
         assert_eq!(result, Answer::Number(5908254));
     }
 
     #[test]
     fn test_part_b_single() {
-        let result = solve_part_b::<10>(TEST_INPUT_SINGLE);
+        let result = solve_part_b::<10>(&parse(TEST_INPUT_SINGLE));
         assert_eq!(result, Answer::Number(6));
     }
 
@@ -96,7 +98,7 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(37327623));
     }
 
@@ -109,7 +111,7 @@ mod tests {
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT_B);
+        let result = part_b(&parse(TEST_INPUT_B));
         assert_eq!(result, Answer::Number(23));
     }
 

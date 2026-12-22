@@ -4,7 +4,7 @@ use itertools::Itertools;
 use rayon::prelude::*;
 
 #[derive(Debug)]
-struct Problem {
+pub struct Problem {
     target: u64,
     numbers: Vec<u64>,
 }
@@ -20,7 +20,7 @@ fn parse_problem(line: &str) -> Problem {
     Problem { target, numbers }
 }
 
-fn parse_problems(input: &str) -> Vec<Problem> {
+pub fn parse(input: &str) -> Vec<Problem> {
     input.lines().par_bridge().map(parse_problem).collect()
 }
 
@@ -67,19 +67,19 @@ fn is_solvable<const PARTB: bool>(problem: &Problem) -> bool {
     false
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let res = parse_problems(input)
-        .into_par_iter()
-        .filter(is_solvable::<false>)
+pub fn part_a(input: &[Problem]) -> Answer {
+    let res = input
+        .par_iter()
+        .filter(|p| is_solvable::<false>(p))
         .map(|p| p.target as i64)
         .sum();
     Answer::Number(res)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let res = parse_problems(input)
-        .into_par_iter()
-        .filter(is_solvable::<true>)
+pub fn part_b(input: &[Problem]) -> Answer {
+    let res = input
+        .par_iter()
+        .filter(|p| is_solvable::<true>(p))
         .map(|p| p.target as i64)
         .sum();
     Answer::Number(res)
@@ -104,13 +104,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(3749));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(11387));
     }
 

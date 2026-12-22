@@ -1,13 +1,13 @@
 use crate::Answer;
 
 #[derive(Debug, Copy, Clone)]
-struct Registers {
+pub struct Registers {
     a: u64,
     b: u64,
     c: u64,
 }
 
-fn parse_input(input: &str) -> (Registers, Vec<u64>) {
+pub fn parse(input: &str) -> (Registers, Vec<u64>) {
     let mut lines = input.trim().lines();
     let mut reg_parse = || {
         lines
@@ -83,9 +83,9 @@ fn execute(program: &[u64], registers: &mut Registers) -> Vec<u64> {
     stdout
 }
 
-pub fn part_a(input: &str) -> Answer {
-    let (mut registers, program) = parse_input(input);
-    let stdout = execute(&program, &mut registers);
+pub fn part_a((registers, program): &(Registers, Vec<u64>)) -> Answer {
+    let mut registers = *registers;
+    let stdout = execute(program, &mut registers);
 
     Answer::String(
         stdout
@@ -112,8 +112,8 @@ fn step_program(program: &[u64], registers: &mut Registers) -> (bool, u64) {
     (ptr == 0, stdout.unwrap())
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let (mut registers, program) = parse_input(input);
+pub fn part_b((registers, program): &(Registers, Vec<u64>)) -> Answer {
+    let mut registers = *registers;
     // Program facts:
     //  8 instructions
     //    0: 2 4  modify b              [set to a mod 8]
@@ -150,7 +150,7 @@ pub fn part_b(input: &str) -> Answer {
     // that result in the first output value.
     for bits_to_add in 0..2u64.pow(11) {
         registers.a = bits_to_add;
-        let (not_finished, out) = step_program(&program, &mut registers);
+        let (not_finished, out) = step_program(program, &mut registers);
         if not_finished && out == program[0] {
             potential_solutions.push((bits_to_add, 0));
         }
@@ -166,7 +166,7 @@ pub fn part_b(input: &str) -> Answer {
             for bits_to_add in 0..8 {
                 let new_value = head | bits_to_add << (11 + 3 * it);
                 registers.a = new_value >> (3 * (it + 1)); // drop tail (instead running first)
-                let (not_finished, out) = step_program(&program, &mut registers);
+                let (not_finished, out) = step_program(program, &mut registers);
                 if not_finished && out == program[it + 1] {
                     potential_solutions.push((new_value, it + 1));
                 }
@@ -179,7 +179,7 @@ pub fn part_b(input: &str) -> Answer {
         .iter()
         .filter(|c| {
             registers.a = **c;
-            program == execute(&program, &mut registers)
+            *program == execute(program, &mut registers)
         })
         .min()
         .unwrap();
@@ -219,7 +219,7 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::String("4,6,3,5,6,3,5,2,1,0".into()));
     }
 
@@ -233,7 +233,7 @@ mod tests {
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT_B);
+        let result = part_b(&parse(TEST_INPUT_B));
         assert_eq!(result, Answer::Number(117440));
     }
 

@@ -1,8 +1,11 @@
 use crate::Answer;
 use crate::parsing::{identity, parse_matrix};
 
-pub fn part_a(input: &str) -> Answer {
-    let data = parse_matrix(input, &identity).unwrap().1;
+pub fn parse(input: &str) -> Vec<Vec<char>> {
+    parse_matrix(input, &identity).unwrap().1
+}
+
+pub fn part_a(data: &[Vec<char>]) -> Answer {
     let n = data[0].len();
     let mut beams = vec![false; n];
     let mut new_beams = vec![false; n];
@@ -37,8 +40,7 @@ pub fn part_a(input: &str) -> Answer {
     Answer::Number(num_splits)
 }
 
-pub fn part_b(input: &str) -> Answer {
-    let data = parse_matrix(input, &identity).unwrap().1;
+pub fn part_b(data: &[Vec<char>]) -> Answer {
     let n = data[0].len();
     let mut beams = vec![0; n];
     let mut new_beams = vec![0; n];
@@ -96,13 +98,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(21));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(40));
     }
 

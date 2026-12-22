@@ -6,7 +6,7 @@ const H: usize = 103;
 const W: usize = 101;
 
 #[derive(Debug, PartialEq)]
-struct Robot {
+pub struct Robot {
     p: Vec2i,
     v: Vec2i,
 }
@@ -36,12 +36,16 @@ fn simulate_robot(p: Vec2i, v: Vec2i, h: usize, w: usize, t: usize) -> Vec2i {
     pn
 }
 
-fn solve_part_a(input: &str, h: usize, w: usize) -> Answer {
+pub fn parse(input: &str) -> Vec<Robot> {
+    input.trim().lines().map(parse_robot).collect()
+}
+
+fn solve_part_a(input: &[Robot], h: usize, w: usize) -> Answer {
     let mut n_tl = 0;
     let mut n_tr = 0;
     let mut n_br = 0;
     let mut n_bl = 0;
-    for robot in input.trim().lines().map(parse_robot) {
+    for robot in input {
         let new_pos = simulate_robot(robot.p, robot.v, h, w, 100);
         let top = new_pos.y() < h as i64 / 2;
         let bot = new_pos.y() > h as i64 / 2;
@@ -61,7 +65,7 @@ fn solve_part_a(input: &str, h: usize, w: usize) -> Answer {
     Answer::Number(n_tl * n_tr * n_br * n_bl)
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &[Robot]) -> Answer {
     solve_part_a(input, H, W)
 }
 
@@ -75,7 +79,7 @@ fn plot_robots(positions: &[Vec2i], h: usize, w: usize) {
 
 const PLOT: bool = false;
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &[Robot]) -> Answer {
     // observed two series that show "patterns":
     // 65 + 103 * i
     //  9 + 101 * j
@@ -85,9 +89,7 @@ pub fn part_b(input: &str) -> Answer {
     let t = crt2(103, 65, 101, 9).unwrap();
     if PLOT {
         let positions = input
-            .trim()
-            .lines()
-            .map(parse_robot)
+            .iter()
             .map(|r| simulate_robot(r.p, r.v, 103, 101, t as usize))
             .collect::<Vec<_>>();
         plot_robots(&positions, H, W);
@@ -117,7 +119,7 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = solve_part_a(TEST_INPUT, 7, 11);
+        let result = solve_part_a(&parse(TEST_INPUT), 7, 11);
         assert_eq!(result, Answer::Number(12));
     }
 

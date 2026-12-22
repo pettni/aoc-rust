@@ -22,24 +22,19 @@ fn find_largest_num(ns: &[u32], k: usize) -> u64 {
     ret
 }
 
-pub fn part_a(input: &str) -> Answer {
-    Answer::Number(
-        input
-            .lines()
-            .map(|x| parse_vector(x, &char_to_u32).unwrap().1)
-            .map(|ns| find_largest_num(&ns, 2))
-            .sum::<u64>() as i64,
-    )
+pub fn parse(input: &str) -> Vec<Vec<u32>> {
+    input
+        .lines()
+        .map(|x| parse_vector(x, &char_to_u32).unwrap().1)
+        .collect()
 }
 
-pub fn part_b(input: &str) -> Answer {
-    Answer::Number(
-        input
-            .lines()
-            .map(|x| parse_vector(x, &char_to_u32).unwrap().1)
-            .map(|ns| find_largest_num(&ns, 12))
-            .sum::<u64>() as i64,
-    )
+pub fn part_a(input: &[Vec<u32>]) -> Answer {
+    Answer::Number(input.iter().map(|ns| find_largest_num(ns, 2)).sum::<u64>() as i64)
+}
+
+pub fn part_b(input: &[Vec<u32>]) -> Answer {
+    Answer::Number(input.iter().map(|ns| find_largest_num(ns, 12)).sum::<u64>() as i64)
 }
 
 #[cfg(test)]
@@ -56,13 +51,13 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        let result = part_a(TEST_INPUT);
+        let result = part_a(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(357));
     }
 
     #[test]
     fn test_part_b() {
-        let result = part_b(TEST_INPUT);
+        let result = part_b(&parse(TEST_INPUT));
         assert_eq!(result, Answer::Number(3121910778619));
     }
 

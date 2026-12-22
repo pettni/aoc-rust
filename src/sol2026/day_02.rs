@@ -25,13 +25,17 @@ where
     step
 }
 
+pub fn parse(input: &str) -> &str {
+    input.trim()
+}
+
 pub fn part_a(input: &str) -> Answer {
-    let result = solve(input.trim().chars());
+    let result = solve(input.chars());
     Answer::Number(result)
 }
 
 pub fn part_b(input: &str) -> Answer {
-    let mut program = input.trim().chars().collect::<Vec<_>>();
+    let mut program = input.chars().collect::<Vec<_>>();
     program.sort_by_key(|c| index(*c).neg().rem_euclid(6));
     let result = solve(program.into_iter());
     Answer::Number(result)
@@ -43,17 +47,17 @@ mod tests {
 
     #[test]
     fn test_part_a() {
-        assert_eq!(part_a("roygbv"), Answer::Number(11));
-        assert_eq!(part_a("vbgyor"), Answer::Number(30));
-        assert_eq!(part_a("vvvvvv"), Answer::Number(35));
+        assert_eq!(part_a(parse("roygbv")), Answer::Number(11));
+        assert_eq!(part_a(parse("vbgyor")), Answer::Number(30));
+        assert_eq!(part_a(parse("vvvvvv")), Answer::Number(35));
     }
 
     #[test]
     fn test_part_b() {
-        assert_eq!(part_b("rybryb"), Answer::Number(32));
-        assert_eq!(part_b("vrvbvg"), Answer::Number(33));
-        assert_eq!(part_b("groovyyoyo"), Answer::Number(55));
-        assert_eq!(part_b("roygbvroygbvroygbv"), Answer::Number(103));
+        assert_eq!(part_b(parse("rybryb")), Answer::Number(32));
+        assert_eq!(part_b(parse("vrvbvg")), Answer::Number(33));
+        assert_eq!(part_b(parse("groovyyoyo")), Answer::Number(55));
+        assert_eq!(part_b(parse("roygbvroygbvroygbv")), Answer::Number(103));
     }
 
     #[test]

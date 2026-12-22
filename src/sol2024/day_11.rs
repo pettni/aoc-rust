@@ -49,6 +49,14 @@ fn count_number_with_mem(x: usize, i: usize, mem: &mut FxHashMap<(usize, usize),
     res
 }
 
+pub fn parse(input: &str) -> Vec<usize> {
+    input
+        .trim()
+        .split(" ")
+        .flat_map(str::parse::<usize>)
+        .collect()
+}
+
 // Solve with aggregate transforms.
 #[allow(dead_code)]
 fn solve1(input: &str, num_iters: usize) -> Answer {
@@ -65,22 +73,21 @@ fn solve1(input: &str, num_iters: usize) -> Answer {
 
 // Solve with recursive memoization.
 #[allow(dead_code)]
-fn solve2(input: &str, num_iters: usize) -> Answer {
+fn solve2(input: &[usize], num_iters: usize) -> Answer {
     let mut mem = FxHashMap::<(usize, usize), usize>::with_capacity(150_000);
     let res = input
-        .trim()
-        .split(" ")
-        .flat_map(str::parse::<usize>)
+        .iter()
+        .copied()
         .map(|x| count_number_with_mem(x, num_iters, &mut mem))
         .sum::<usize>();
     Answer::Number(res as i64)
 }
 
-pub fn part_a(input: &str) -> Answer {
+pub fn part_a(input: &[usize]) -> Answer {
     solve2(input, 25)
 }
 
-pub fn part_b(input: &str) -> Answer {
+pub fn part_b(input: &[usize]) -> Answer {
     solve2(input, 75)
 }
 
@@ -104,13 +111,13 @@ mod tests {
 
     #[test]
     fn test_solve2_iter6() {
-        let result = solve2(TEST_INPUT, 6);
+        let result = solve2(&parse(TEST_INPUT), 6);
         assert_eq!(result, Answer::Number(22));
     }
 
     #[test]
     fn test_solve2_iter25() {
-        let result = solve2(TEST_INPUT, 25);
+        let result = solve2(&parse(TEST_INPUT), 25);
         assert_eq!(result, Answer::Number(55312));
     }
 
