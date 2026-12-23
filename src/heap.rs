@@ -87,27 +87,21 @@ where
         // indexing: children of n are 2n+1, 2n+2
         let mut n = 0;
         while 2 * n + 1 < self.data.len() {
-            // while not child
-            let n1 = 2 * n + 1;
-            let n2 = 2 * n + 2;
+            let mut n_child = 2 * n + 1;
 
-            // find child with smallest value
-            let n_child = if n1 == self.data.len() - 1 {
-                n1 // just one child node
-            } else {
-                match (self.cmp)(&self.data[n1], &self.data[n2]) {
-                    Ordering::Less | Ordering::Equal => n1,
-                    Ordering::Greater => n2,
-                }
-            };
+            // select smaller child
+            if n_child + 1 < self.data.len()
+                && (self.cmp)(&self.data[n_child], &self.data[n_child + 1]) == Ordering::Greater
+            {
+                n_child += 1;
+            }
 
-            // compare parent to smallest child
-            if (self.cmp)(&self.data[n], &self.data[n_child]) == Ordering::Greater {
-                self.data.swap(n, n_child);
-                n = n_child;
-            } else {
+            if (self.cmp)(&self.data[n], &self.data[n_child]) != Ordering::Greater {
                 break;
             }
+
+            self.data.swap(n, n_child);
+            n = n_child;
         }
     }
 }

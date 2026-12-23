@@ -3,7 +3,7 @@ use std::{
     ops::Index,
 };
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct StaticVec<T, const CAPACITY: usize> {
     data: [T; CAPACITY],
     ptr: usize,
@@ -76,6 +76,14 @@ impl<T: Copy + Default, const CAPACITY: usize> StaticVec<T, CAPACITY> {
     }
 }
 
+impl<T: Copy + Default + PartialEq, const N: usize> PartialEq for StaticVec<T, N> {
+    fn eq(&self, other: &Self) -> bool {
+        self.iter().zip(other.iter()).all(|(a, b)| *a == *b)
+    }
+}
+
+impl<T: Copy + Default + PartialEq, const N: usize> Eq for StaticVec<T, N> {}
+
 impl<T: Copy + Default, const CAPACITY: usize> Default for StaticVec<T, CAPACITY> {
     fn default() -> Self {
         Self::new()
@@ -111,9 +119,7 @@ impl<T, const CAPACITY: usize> Index<usize> for StaticVec<T, CAPACITY> {
 
 impl<T: Default + Copy + Hash, const CAPACITY: usize> Hash for StaticVec<T, CAPACITY> {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        for x in self.iter() {
-            x.hash(state);
-        }
+        self.data[..self.ptr].hash(state)
     }
 }
 

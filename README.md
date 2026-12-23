@@ -12,6 +12,15 @@ cargo run -r -- run -y 2026 -d 01
 cargo run -r -- run-all -y 2026 --benchmark
 ```
 
+## Registering a day
+
+Declare the module in the year's `mod.rs` and add `register_day!(day_01)`
+to `ALL` in day order. Each day exposes `parse`, `part_a` and `part_b`.
+The runner passes a reference to the parsed value to each part. The value
+can borrow from the input, as in [2026 Day 8](src/sol2026/day_08.rs).
+Benchmarks time parsing separately and reuse one parsed value for all
+iterations of both parts.
+
 ## Testing
 ```
 # Run library and test case tests

@@ -38,7 +38,7 @@ impl<const N: usize, T: Scalar> Vector<N, T> {
     }
 
     pub fn is_empty(&self) -> bool {
-        N > 0
+        N == 0
     }
 
     pub fn norm_sq(&self) -> T {

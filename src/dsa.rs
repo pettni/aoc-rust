@@ -60,7 +60,7 @@ impl Dsa {
 
     /// Always true
     pub fn is_empty(&self) -> bool {
-        self.len != 0
+        self.len == 0
     }
 
     /// Iterate over all clusters.

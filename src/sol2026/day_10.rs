@@ -1,5 +1,4 @@
 use crate::hash::{FxHashSet, FxHashSetBuilder};
-use std::cmp::Ordering;
 use std::collections::VecDeque;
 
 use crate::Answer;
@@ -85,25 +84,22 @@ pub fn part_a(problems: &[Problem]) -> Answer {
 
 const SIZE: usize = 12;
 type SVec = StaticVec<Vec2i, SIZE>;
+type Entry = (SVec, i64, i64); // positions, moves, priority
 
 fn solve_robots(problem: &Problem) -> i64 {
     // solve reverse bfs from goal to get costmap per-robot
     let costmap = solve_bfs(&problem.map, &problem.goals);
 
-    let ps: SVec = problem.robots.iter().cloned().collect::<SVec>();
+    // max distance from a robot to its associated goal
+    let dist = |ps: &SVec| -> i64 { ps.iter().map(|p| costmap[p]).max().unwrap() };
 
     // a-star objective f(x) = g(x) + h(x)
-    let cmp = |(p1, cnt1): &(SVec, i64), (p2, cnt2): &(SVec, i64)| -> Ordering {
-        let dist = |ps: &SVec| -> i64 { ps.iter().map(|p| costmap[p]).max().unwrap() };
-        (dist(p1) + cnt1).cmp(&(dist(p2) + cnt2))
-    };
-
-    let mut pq = MinHeap::new(cmp);
-    pq.push((ps, 0));
+    let mut pq = MinHeap::new(|a: &Entry, b: &Entry| a.2.cmp(&b.2));
+    pq.push((problem.robots.iter().cloned().collect::<SVec>(), 0, 0));
 
     let mut visited: FxHashSet<SVec> = FxHashSet::new();
 
-    while let Some((cur, cnt)) = pq.pop() {
+    while let Some((cur, cnt, _)) = pq.pop() {
         if !visited.insert(cur.clone()) {
             continue;
         }
@@ -123,7 +119,8 @@ fn solve_robots(problem: &Problem) -> i64 {
                     }
                 })
                 .collect::<SVec>();
-            pq.push((moved, cnt + 1));
+            let priority = cnt + 1 + dist(&moved);
+            pq.push((moved, cnt + 1, priority));
         }
     }
 
