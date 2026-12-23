@@ -1,11 +1,9 @@
-use std::cmp::Ordering;
-
+use crate::Answer;
 use crate::dsa::Dsa;
 use crate::heap::MinHeap;
 use crate::vector::Vec3i;
-use crate::Answer;
 
-type HeapEl = (usize, usize, i64);
+type HeapEl = (usize, usize);
 
 pub fn parse(input: &str) -> Vec<Vec3i> {
     input
@@ -18,14 +16,13 @@ pub fn parse(input: &str) -> Vec<Vec3i> {
         .collect()
 }
 
-fn distances(vs: &[Vec3i]) -> MinHeap<HeapEl, impl Fn(&HeapEl, &HeapEl) -> Ordering> {
+fn distances(vs: &[Vec3i]) -> MinHeap<i64, HeapEl> {
     let n = vs.len();
 
-    let mut ds =
-        MinHeap::with_capacity(n * (n + 1) / 2, |p1: &HeapEl, p2: &HeapEl| p1.2.cmp(&p2.2));
+    let mut ds = MinHeap::with_capacity(n * (n + 1) / 2);
     for i1 in 0..n {
         for i2 in i1 + 1..n {
-            ds.push((i1, i2, vs[i1].dist_sq(&vs[i2])))
+            ds.push(vs[i1].dist_sq(&vs[i2]), (i1, i2))
         }
     }
 
@@ -39,7 +36,7 @@ fn solve_part_a(vs: &[Vec3i], num_connections: usize) -> Answer {
     let mut dsa = Dsa::new(n);
 
     for _ in 0..num_connections {
-        if let Some((i1, i2, _)) = ds.pop() {
+        if let Some((i1, i2)) = ds.pop() {
             dsa.merge(i1, i2);
         }
     }
@@ -61,7 +58,7 @@ pub fn part_b(vs: &[Vec3i]) -> Answer {
 
     let mut dsa = Dsa::new(n);
 
-    while let Some((i1, i2, _)) = ds.pop() {
+    while let Some((i1, i2)) = ds.pop() {
         dsa.merge(i1, i2);
         if dsa.len() == 1 {
             let result = vs[i1].x() * vs[i2].x();

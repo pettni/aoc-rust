@@ -84,7 +84,7 @@ pub fn part_a(problems: &[Problem]) -> Answer {
 
 const SIZE: usize = 12;
 type SVec = StaticVec<Vec2i, SIZE>;
-type Entry = (SVec, i64, i64); // positions, moves, priority
+type Entry = (SVec, i64); // positions, moves
 
 fn solve_robots(problem: &Problem) -> i64 {
     // solve reverse bfs from goal to get costmap per-robot
@@ -94,12 +94,12 @@ fn solve_robots(problem: &Problem) -> i64 {
     let dist = |ps: &SVec| -> i64 { ps.iter().map(|p| costmap[p]).max().unwrap() };
 
     // a-star objective f(x) = g(x) + h(x)
-    let mut pq = MinHeap::new(|a: &Entry, b: &Entry| a.2.cmp(&b.2));
-    pq.push((problem.robots.iter().cloned().collect::<SVec>(), 0, 0));
+    let mut pq: MinHeap<i64, Entry> = MinHeap::new();
+    pq.push(0, (problem.robots.iter().cloned().collect::<SVec>(), 0));
 
     let mut visited: FxHashSet<SVec> = FxHashSet::new();
 
-    while let Some((cur, cnt, _)) = pq.pop() {
+    while let Some((cur, cnt)) = pq.pop() {
         if !visited.insert(cur.clone()) {
             continue;
         }
@@ -120,7 +120,7 @@ fn solve_robots(problem: &Problem) -> i64 {
                 })
                 .collect::<SVec>();
             let priority = cnt + 1 + dist(&moved);
-            pq.push((moved, cnt + 1, priority));
+            pq.push(priority, (moved, cnt + 1));
         }
     }
 

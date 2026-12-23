@@ -149,8 +149,7 @@ fn solve_recursive(map: &Map<char>, previous: &FxHashMap<char, Graph>) -> Graph 
     }
 
     // state (p_out, p_in, dist)
-    let pq_cmp = |i1: &(Vec2i, Vec2i, usize), i2: &(Vec2i, Vec2i, usize)| i1.2.cmp(&i2.2);
-    let mut pq = MinHeap::new(pq_cmp);
+    let mut pq = MinHeap::new();
     let mut visited: FxHashSet<(Vec2i, Vec2i)> = FxHashSet::new();
 
     // run Djikstra to get an edge-to-edge distance graph
@@ -158,9 +157,9 @@ fn solve_recursive(map: &Map<char>, previous: &FxHashMap<char, Graph>) -> Graph 
         pq.clear();
         visited.clear();
 
-        pq.push((p0_out, p0_in, 0));
+        pq.push(0, (p0_out, p0_in));
 
-        while let Some((p_out, p_in, dist)) = pq.pop() {
+        while let Some((dist, (p_out, p_in))) = pq.pop_priority() {
             if !visited.insert((p_out, p_in)) {
                 continue;
             }
@@ -182,7 +181,7 @@ fn solve_recursive(map: &Map<char>, previous: &FxHashMap<char, Graph>) -> Graph 
                     .into_iter()
                     .flatten()
                 {
-                    pq.push((p_out, *q_in, dist + edge_dist))
+                    pq.push(dist + edge_dist, (p_out, *q_in))
                 }
 
                 // traverse cross-block edges
@@ -197,7 +196,7 @@ fn solve_recursive(map: &Map<char>, previous: &FxHashMap<char, Graph>) -> Graph 
                                 _ => unreachable!(),
                             };
 
-                            pq.push((q_out, q_in, dist + 1))
+                            pq.push(dist + 1, (q_out, q_in))
                         }
                     }
                 }
